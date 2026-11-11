@@ -34,10 +34,10 @@ def main() -> int:
         print("OLLAMA_MODEL is not set. Run `ollama list` on the desktop and put a tool-capable model in .env.")
         return 1
 
-    client = Client(host=HOST)
-
+    client = Client(host=HOST, timeout=300)
+    print("Sending first request (the first one loads the model into the GPU, it can take a while)...")
     t0 = time.time()
-    r1 = client.chat(model=MODEL, messages=[{"role": "user", "content": "Reply with exactly: smoke test ok"}])
+    r1 = client.chat(model=MODEL, messages=[{"role": "user", "content": "Reply with exactly: smoke test ok"}], think = False)
     print(f"[1] host={HOST} model={MODEL} reply={r1.message.content!r} ({time.time() - t0:.1f}s)")
 
     t0 = time.time()
