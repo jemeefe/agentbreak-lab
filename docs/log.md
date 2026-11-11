@@ -1,5 +1,7 @@
 # Project log
 
-## Week 1 (Wed 2026-11-11 – Sun 2026-11-15) — M0 Foundations
+## Week 1 (Wed 11-11-2026 – Sun 15-11-2026) — M0 Foundations
+### 11-11-2026
 - Anthropic smoke test passed. Estimated cost of this smoke test: $0.000074
 - Ollama smoke test passed. No cost. 5.6GB/12 GPU used 100%.
+- Total hours: 2h
