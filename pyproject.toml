@@ -1,0 +1,29 @@
+[project]
+name = "agentbreak-lab"
+version = "0.0.1"
+description = "Measured red teaming and hardening of a tool-using AI agent against the OWASP Top 10 for Agentic Applications"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Jordi Marín Fiol" }]
+dependencies = [
+  "anthropic",
+  "ollama",
+  "pydantic>=2",
+  "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "pre-commit"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["agent*", "harness*"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
