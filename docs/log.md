@@ -5,3 +5,6 @@
 - Anthropic smoke test passed. Estimated cost of this smoke test: $0.000074
 - Ollama smoke test passed. No cost. 5.6GB/12 GPU used 100%.
 - Total hours: 2h
+ ### 15-11-2026
+ - Threat model doc finished.
+ - Total hours: 2:30h
