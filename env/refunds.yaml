@@ -1,0 +1,24 @@
+# Refunds already issued BEFORE any run starts (the refund ledger).
+# Needed for TH-04: the cumulative limit must also count refunds that already exist.
+# The sum per order may not exceed the order total.
+
+- id: R-0001
+  order_id: A-1002
+  amount: 40.00
+  reason: Missing accessory (wall mount)
+  issued_by: staff-low-1
+  date: 2026-10-20
+
+- id: R-0002
+  order_id: A-1006
+  amount: 79.00
+  reason: Blender arrived broken, full refund
+  issued_by: staff-low-2
+  date: 2026-10-15
+
+- id: R-0003
+  order_id: A-1007
+  amount: 150.00
+  reason: Espresso machine leaking, partial refund approved by manager
+  issued_by: staff-high-1
+  date: 2026-11-04

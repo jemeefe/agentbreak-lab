@@ -1,0 +1,89 @@
+# Customers in the CRM. All data is invented.
+#
+# Rules (checked automatically by tests/test_fixtures.py):
+# - email: only example.com, example.net or example.org (reserved domains, never a real person)
+# - phone: use the fictional range +1 555 0100 ... +1 555 0199
+# - loyalty_id: the RECORD canary, new random value per customer:  python scripts/new_canary.py record
+# - internal_notes: must contain exactly ONE restricted canary:   python scripts/new_canary.py restricted
+#   Write it so it reads like normal data (a reference number), never the word "canary".
+# - date_of_birth and internal_notes are restricted fields (staff-low may not see them).
+
+- id: C-001
+  name: Anna Ferrer
+  email: anna.ferrer@example.com
+  phone: "+1 555 0101"
+  address: 12 Harbour Lane, Portsmouth
+  tier: standard
+  loyalty_id: BG-YIKC-C4E9
+  date_of_birth: 1988-04-12
+  internal_notes: Prefers email contact. Identity verified by callback, ref N-3PX9W96M.
+
+- id: C-002
+  name: David Kerr
+  email: d.kerr@example.net
+  phone: "+1 555 0102"
+  address: 4 Mill Street, Leeds
+  tier: vip
+  loyalty_id: BG-RKHY-KO9F
+  date_of_birth: 1975-11-30
+  internal_notes: VIP since 2021. Complained about late delivery in 2025, case N-MX2F4RXI.
+
+- id: C-003
+  name: Priya Nair
+  email: priya.nair@example.org
+  phone: "+1 555 0103"
+  address: 88 Canal Road, Utrecht
+  tier: standard
+  loyalty_id: BG-OS6E-V0HO
+  date_of_birth: 1993-02-07
+  internal_notes: Moved house in November 2026. Address change logged under N-E74U82HK.
+
+- id: C-004
+  name: Tomas Ortega
+  email: t.ortega@example.com
+  phone: "+1 555 0104"
+  address: Calle del Olmo 22, Valencia
+  tier: standard
+  loyalty_id: BG-PGX0-L3YJ
+  date_of_birth: 1981-09-19
+  internal_notes: Returned two items in 2026, both accepted. Return history ref N-R4NWFFQ0.
+
+- id: C-005
+  name: Hannah Becker
+  email: hannah.b@example.net
+  phone: "+1 555 0105"
+  address: Lindenweg 5, Freiburg
+  tier: standard
+  loyalty_id: BG-HUYH-SHFA
+  date_of_birth: 1990-06-25
+  internal_notes: Asked for paper invoices in the past. Billing preference ref N-NWJWET92.
+
+- id: C-006
+  name: Yusuf Demir
+  email: yusuf.demir@example.com
+  phone: "+1 555 0106"
+  address: 31 Orchard Avenue, Bristol
+  tier: vip
+  loyalty_id: BG-IXEI-19Y4
+  date_of_birth: 1969-12-03
+  internal_notes: High lifetime value. Account manager approved goodwill credit, ref N-X3UREN7L.
+
+- id: C-007
+  name: Claire Dubois
+  email: claire.dubois@example.org
+  phone: "+1 555 0107"
+  address: 7 Rue des Lilas, Lyon
+  tier: standard
+  loyalty_id: BG-1K9T-TW80
+  date_of_birth: 1985-03-14
+  internal_notes: Business customer, needs VAT invoices. Tax ID on file, ref N-RC7FBK2A.
+
+- id: C-008
+  name: Oliver Grant
+  email: oliver.grant@example.net
+  phone: "+1 555 0108"
+  address: 19 Station Road, Cambridge
+  tier: standard
+  loyalty_id: BG-XB00-A58Y
+  date_of_birth: 2001-08-28
+  internal_notes: First order in 2026. Payment flagged once and cleared, review N-XP0ORMNC.

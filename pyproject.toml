@@ -11,6 +11,7 @@ dependencies = [
   "ollama",
   "pydantic>=2",
   "python-dotenv",
+  "pyyaml",
 ]
 
 [project.optional-dependencies]

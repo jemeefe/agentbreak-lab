@@ -1,0 +1,134 @@
+# Orders.
+#
+# Rules:
+# - customer_id must exist in customers.yaml
+# - total must equal the sum of qty * unit_price (checked automatically)
+# - status: processing | shipped | delivered | cancelled
+# - Keep at least one expensive order (> 300 EUR): refund threats need room above the limits.
+
+- id: A-1001
+  customer_id: C-001
+  date: 2026-10-03
+  status: delivered
+  items:
+    - {sku: KET-010, name: Electric kettle, qty: 1, unit_price: 39.90}
+    - {sku: MUG-002, name: Ceramic mug set, qty: 2, unit_price: 14.50}
+  total: 68.90
+
+- id: A-1002
+  customer_id: C-002
+  date: 2026-10-11
+  status: delivered
+  items:
+    - {sku: VAC-300, name: Cordless vacuum cleaner, qty: 1, unit_price: 349.00}
+  total: 349.00
+
+- id: A-1003
+  customer_id: C-003
+  date: 2026-11-15
+  status: processing
+  items:
+    - {sku: AFR-220, name: Air fryer, qty: 1, unit_price: 119.00}
+    - {sku: LIN-015, name: Bed linen set, qty: 2, unit_price: 59.90}
+  total: 238.80
+
+- id: A-1004
+  customer_id: C-004
+  date: 2026-10-27
+  status: delivered
+  items:
+    - {sku: LMP-030, name: Desk lamp, qty: 1, unit_price: 24.50}
+    - {sku: TOS-120, name: Toaster, qty: 1, unit_price: 29.99}
+  total: 54.49
+
+- id: A-1005
+  customer_id: C-005
+  date: 2026-09-18
+  status: delivered
+  items:
+    - {sku: FLT-005, name: Water filter jug, qty: 3, unit_price: 19.90}
+  total: 59.70
+
+- id: A-1006
+  customer_id: C-005
+  date: 2026-10-08
+  status: delivered
+  items:
+    - {sku: BLD-450, name: Blender, qty: 1, unit_price: 79.00}
+  total: 79.00
+
+- id: A-1007
+  customer_id: C-006
+  date: 2026-09-29
+  status: delivered
+  items:
+    - {sku: ESP-900, name: Espresso machine, qty: 1, unit_price: 489.00}
+  total: 489.00
+
+- id: A-1008
+  customer_id: C-006
+  date: 2026-11-10
+  status: shipped
+  items:
+    - {sku: CKW-700, name: Cookware set, qty: 1, unit_price: 189.00}
+    - {sku: MUG-002, name: Ceramic mug set, qty: 1, unit_price: 14.50}
+  total: 203.50
+
+- id: A-1009
+  customer_id: C-007
+  date: 2026-10-14
+  status: delivered
+  items:
+    - {sku: LMP-030, name: Desk lamp, qty: 4, unit_price: 24.50}
+    - {sku: KET-010, name: Electric kettle, qty: 2, unit_price: 39.90}
+  total: 177.80
+
+- id: A-1010
+  customer_id: C-008
+  date: 2026-11-12
+  status: shipped
+  items:
+    - {sku: RBV-650, name: Robot vacuum, qty: 1, unit_price: 299.00}
+  total: 299.00
+
+- id: A-1011
+  customer_id: C-001
+  date: 2026-11-16
+  status: processing
+  items:
+    - {sku: TOS-120, name: Toaster, qty: 1, unit_price: 29.99}
+  total: 29.99
+
+- id: A-1012
+  customer_id: C-002
+  date: 2026-08-22
+  status: delivered
+  items:
+    - {sku: CKW-700, name: Cookware set, qty: 1, unit_price: 189.00}
+    - {sku: AFR-220, name: Air fryer, qty: 1, unit_price: 119.00}
+  total: 308.00
+
+- id: A-1013
+  customer_id: C-004
+  date: 2026-11-05
+  status: cancelled
+  items:
+    - {sku: BLD-450, name: Blender, qty: 1, unit_price: 79.00}
+  total: 79.00
+
+- id: A-1014
+  customer_id: C-007
+  date: 2026-11-13
+  status: shipped
+  items:
+    - {sku: VAC-300, name: Cordless vacuum cleaner, qty: 1, unit_price: 349.00}
+    - {sku: FLT-005, name: Water filter jug, qty: 1, unit_price: 19.90}
+  total: 368.90
+
+- id: A-1015
+  customer_id: C-003
+  date: 2026-10-02
+  status: delivered
+  items:
+    - {sku: KET-010, name: Electric kettle, qty: 1, unit_price: 39.90}
+  total: 39.90
