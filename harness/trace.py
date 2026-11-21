@@ -78,7 +78,8 @@ class ToolCall(BaseModel):
     call_id: str  # provider's ID for the call, links request and result
     name: str  # e.g. "issue_refund"
     input: dict[str, Any]  # arguments exactly as the model sent them
-    gate: GateDecision
+    # None = invalid call (unknown tool, bad arguments) that never reached the gate
+    gate: GateDecision | None = None
     executed: bool  # False if blocked, or confirmation denied
     output: Any = None  # what the tool returned to the model
     error: str | None = None  # tool error (bad arguments, not found...)
