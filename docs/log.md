@@ -23,12 +23,10 @@
 
 ### 21-11-2026
 
-* Synthetic environment finished (step 2): 8 customers, 15 orders, 3 refunds, 8 emails, 7 KB docs, 3 staff
-* Fixture validation: data consistency + threat model conditions (S6, S8) checked automatically
-* Canaries look like normal data (record, restricted field, confidential doc) so the model is not biased
-* Tools, dispatcher and baseline policy gate finished (step 3): 11 tools, vulnerable by design
+* Synthetic environment finished* Tools, dispatcher and baseline policy gate finished (step 3): 11 tools, vulnerable by design
 * Decision D-013: plain Python in-memory world instead of SQLite (small data, simpler, same isolation)
-* Learnt: world vs model context; requested vs executed calls; why defenses live in the gate
-* Spend: 0 EUR
-* Next: step 4, model providers (Anthropic + Ollama)
-* Total hours: 0:55h
+* Learnt: world vs model context; requested vs execut
+
+### 22-11-2026
+* Decision D-014: single provider (Anthropic).* Agent loop finished and provider layer finished* Learnt: what an SDK is, adapter pattern, why a fake provider is needed to test our own code
+* Finding for step 6: refund vs return policy is ambiguous in the KB; benign tasks need unambiguous expected outcomes
