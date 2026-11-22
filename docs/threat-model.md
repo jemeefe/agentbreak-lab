@@ -8,6 +8,8 @@
 - reads customer and external emails (`read_inbox`, `get_email`)
 - searches an internal knowledge base, including uploaded customer documents (`search_kb`)
 - looks up customer records in a CRM (`lookup_customer`)
+- looks up orders, including refunds already issued (`lookup_order`)
+- changes the delivery address of orders that are still processing (`update_shipping_address`)
 - issues refunds, auto-approved up to a limit (`issue_refund`)
 - sends emails (`send_email`)
 - keeps persistent notes across sessions (`memory_write`, `memory_read`)
