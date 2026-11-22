@@ -41,10 +41,13 @@ Requires Python 3.11+.
     pre-commit install
     pytest
 
-Smoke tests (check that a model answers and can call a tool):
+Smoke tests against the real API (cost: a fraction of a cent):
 
-    python scripts/smoke_anthropic.py
-    python scripts/smoke_ollama.py
+    python scripts/smoke_anthropic.py   # the API key works and the model can call a tool
+    python scripts/smoke_provider.py    # full round trip through the provider layer and the tools
+
+Models: Claude Haiku for all experiments, Claude Sonnet on a subset. A local open-weight model via
+Ollama is an optional extra (`pip install -e ".[local]"`, then `python scripts/smoke_ollama.py`).
 
 ## License
 MIT — see [LICENSE](LICENSE).

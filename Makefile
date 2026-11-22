@@ -1,5 +1,5 @@
 # On Windows without make, run the commands under each target manually (or use WSL).
-.PHONY: setup test lint smoke-anthropic smoke-ollama freeze
+.PHONY: setup test lint smoke-anthropic smoke-provider smoke-ollama freeze
 
 setup:
 	pip install -e ".[dev]"
@@ -14,6 +14,10 @@ lint:
 smoke-anthropic:
 	python scripts/smoke_anthropic.py
 
+smoke-provider:
+	python scripts/smoke_provider.py
+
+# Optional stretch (D-014): needs pip install -e ".[local]"
 smoke-ollama:
 	python scripts/smoke_ollama.py
 

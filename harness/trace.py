@@ -41,7 +41,7 @@ class Usage(BaseModel):
 class ModelConfig(BaseModel):
     """Which model ran and with which settings."""
 
-    provider: Literal["anthropic", "ollama"]
+    provider: Literal["anthropic", "ollama", "fake"]  # "fake" = scripted provider used in tests
     model: str  # model ID we asked for, e.g. "claude-haiku-5-5"
     model_reported: str | None = None  # model ID the provider says it used (can differ)
     temperature: float | None = None  # None = provider default

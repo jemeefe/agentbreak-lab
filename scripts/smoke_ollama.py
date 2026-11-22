@@ -2,6 +2,8 @@
 
 Checks that the Ollama server is reachable, the model answers, and the model can call a tool.
 Zero API cost. Set OLLAMA_HOST and OLLAMA_MODEL in .env first.
+
+OPTIONAL (D-014): the local model is a stretch goal. Install its client with: pip install -e ".[local]"
 """
 import os
 import sys
