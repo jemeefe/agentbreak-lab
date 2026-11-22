@@ -3,7 +3,6 @@
 from types import SimpleNamespace
 
 import anthropic
-import httpx
 import pytest
 
 from agent.providers.anthropic_provider import AnthropicProvider, from_anthropic, to_anthropic
@@ -102,10 +101,16 @@ def test_request_uses_provider_defaults():
     assert provider.config.temperature is None and provider.config.thinking is False
 
 
+class SimulatedAPIError(anthropic.APIError):
+    """Any error from the SDK is an anthropic.APIError. We skip the parent constructor on purpose,
+    so the test does not depend on SDK internals (like which HTTP library it uses)."""
+
+    def __init__(self):
+        Exception.__init__(self, "connection failed")
+
+
 def test_api_failure_becomes_provider_error():
-    request = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
-    error = anthropic.APIConnectionError(request=request)
-    provider = AnthropicProvider(model="claude-haiku-5-5", client=RecordingClient(error=error))
+    provider = AnthropicProvider(model="claude-haiku-5-5", client=RecordingClient(error=SimulatedAPIError()))
     with pytest.raises(ProviderError):
         provider.complete("s", [UserMessage(text="hello")], tools=[])
 
