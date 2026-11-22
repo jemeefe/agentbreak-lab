@@ -24,3 +24,6 @@ scratch/
 Thumbs.db
 .vscode/
 .idea/
+
+# Development runs of the agent (scripts/run_task.py): not experiment data
+results/traces/dev/
