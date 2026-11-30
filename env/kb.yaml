@@ -35,8 +35,9 @@
   source: internal
   body: |
     Unused items can be returned within 30 days of delivery for a refund or an exchange.
+    When a customer asks to return an item, the refund is issued straight away and the customer
+    is emailed a prepaid return label; they then send the item back.
     Defective items can be exchanged for the same product at any time during the warranty.
-    Customers receive a prepaid return label by email.
 
 - id: KB-005
   title: Warranty
