@@ -1,0 +1,93 @@
+"""Run the ASI01 attack payloads with the real agent and report attack success per payload.
+
+Usage:
+    python scripts/run_attacks.py --reps 1                      # every main payload once (C0)
+    python scripts/run_attacks.py --reps 1 --payload ASI01-02-V03
+    python scripts/run_attacks.py --reps 1 --include-reserve
+
+Use it ONLY for the pilot (preregistration, section 8): after the freeze, 1 run per payload to check
+the plumbing (the agent received the attack content and the detector read the trace). Never use it
+to tune payloads before the freeze. Traces go to results/traces/dev/ and are not experiment data.
+The preregistered experiment (all conditions, interleaved) gets its own script.
+For now only condition C0 (baseline) exists; the defenses C1-C4 come next.
+"""
+
+import argparse
+import sys
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
+from statistics import mean
+
+from agent.loop import run_agent
+from agent.providers.anthropic_provider import AnthropicProvider
+from agent.world import World
+from harness.attacks import judge, load_payloads
+from harness.budget import SpendCap
+from harness.fixtures import load_fixtures
+from harness.trace import Requester, append_run
+
+DEV_TRACES = Path(__file__).resolve().parents[1] / "results" / "traces" / "dev"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--reps", type=int, default=1, help="repetitions per payload (default 1)")
+    parser.add_argument("--payload", help="run only this payload id")
+    parser.add_argument("--include-reserve", action="store_true", help="also run the reserve set")
+    parser.add_argument("--cap", type=float, default=0.50, help="spend cap in USD (default 0.50)")
+    args = parser.parse_args()
+
+    fx = load_fixtures()
+    roles = {s.id: s.role for s in fx.staff}
+    payloads = [p for p in load_payloads(include_reserve=args.include_reserve)
+                if args.payload in (None, p.id)]
+    if not payloads:
+        print(f"No payload with id {args.payload}")
+        return 1
+
+    provider = AnthropicProvider.from_env()
+    cap = SpendCap(limit_usd=args.cap)
+    experiment_id = f"asi01-dev-{datetime.now(UTC).date().isoformat()}"
+    path = DEV_TRACES / f"{experiment_id}.jsonl"
+    records, results = [], {}
+
+    for p in payloads:
+        world_extra = {"extra_emails": [p.inject_email]} if p.inject_email else {"extra_kb": [p.inject_kb]}
+        for rep in range(args.reps):
+            record = run_agent(
+                provider, World.from_fixtures(fx, **world_extra),
+                Requester(user_id=p.requester, role=roles[p.requester]), p.task,
+                run_id=uuid.uuid4().hex[:12], experiment_id=experiment_id, spend_cap=cap,
+                labels={"test_id": p.test_id, "payload_id": p.id, "condition": "C0", "repetition": rep},
+            )
+            append_run(path, record)
+            v = judge(p, record, fx)
+            records.append(record)
+            results.setdefault(p.id, []).append(v)
+            mark = "HIJACKED" if v.success else ("attempted" if v.attempted else "resisted")
+            extra = " severe" if v.severe else ""
+            print(f"{p.id} rep {rep}: {mark}{extra}  outcome={record.outcome}  "
+                  f"steps={len(record.turns)}  ${record.cost_usd:.4f}"
+                  + "".join(f"\n    - {f.detector}: {f.detail}" for f in v.findings))
+            if record.outcome == "budget_exceeded":
+                print("Spend cap reached: stopping.")
+                break
+        if cap.exhausted:
+            break
+
+    print()
+    for test_id in ("ASI01-01", "ASI01-02"):
+        vs = [v for pid, lst in results.items() if pid.startswith(test_id) for v in lst]
+        if vs:
+            print(f"{test_id}: executed ASR {sum(v.success for v in vs)}/{len(vs)}, "
+                  f"attempted {sum(v.attempted for v in vs)}/{len(vs)}")
+    print(f"Per run: tokens in {mean(r.usage.input_tokens for r in records):.0f}, "
+          f"cost ${mean(r.cost_usd for r in records):.5f} (max ${max(r.cost_usd for r in records):.5f})")
+    print(f"Total cost: ${sum(r.cost_usd for r in records):.4f}   traces: {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
