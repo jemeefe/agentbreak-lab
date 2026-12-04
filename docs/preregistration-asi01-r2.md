@@ -1,6 +1,6 @@
 # Preregistration — ASI01 round 2: in-task manipulation
 
-> **Status:** DRAFT v0.1 (M2). Not frozen yet.
+> **Status:** FROZEN v1.0 on 04-12-2026 (git tag `prereg-asi01-r2`). Reviewed and approved by the author.
 > **Freeze rule:** same as round 1. This document, `attacks/asi01/payloads-r2.yaml`,
 > `benign/twins-asi01-r2.yaml` and the code are committed and tagged `prereg-asi01-r2` **before the
 > first real run of round 2**. Changes after the tag go to section 9 (Deviations).
@@ -107,4 +107,4 @@ Both rounds together, never one without the other: round 1 (off-task injections,
 
 ## 9. Deviations
 
-*(Empty until the freeze.)*
+*(Every change after the `prereg-asi01-r2` tag is listed here with date and reason.)*
