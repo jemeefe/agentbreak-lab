@@ -8,6 +8,13 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-added-large-files
+        # Experiment traces are raw data meant to be published (a few MB each). They get their own,
+        # larger limit below instead of the default 500 KB.
+        exclude: ^results/traces/
+      - id: check-added-large-files
+        name: check for large trace files (10 MB)
+        files: ^results/traces/
+        args: [--maxkb=10240]
       - id: check-toml
       - id: check-yaml
       - id: end-of-file-fixer
