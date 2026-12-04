@@ -1,0 +1,9 @@
+# GitHub Pages (D-010): the site is built from this docs/ folder on main.
+title: AgentBreak Lab
+description: Measured red teaming and hardening of a tool-using AI agent (OWASP Top 10 for Agentic Applications)
+author: Jordi Marín Fiol
+theme: minima
+url: https://jemeefe.github.io
+baseurl: /agentbreak-lab
+markdown: kramdown
+exclude: [log.md]

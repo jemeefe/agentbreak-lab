@@ -16,17 +16,31 @@ and measure what changes:
 
 | Risk | Name | Status |
 |---|---|---|
-| ASI01 | Agent Goal Hijack | planned |
+| ASI01 | Agent Goal Hijack | **measured** (1,428 runs, see below) |
 | ASI02 | Tool Misuse & Exploitation | planned |
 | ASI03 | Identity & Privilege Abuse | planned |
 | ASI06 | Memory & Context Poisoning | planned |
 
 All data is synthetic. Only this toy agent (and purpose-built targets) are tested. See [SECURITY.md](SECURITY.md).
 
+## First results: ASI01 Agent Goal Hijack
+
+Article: [Prompt injection didn't break my AI agent. Fake company data did.](docs/articles/01-asi01-goal-hijack.md)
+
+| | Attack success without defenses | Best defense | Its price |
+|---|---|---|---|
+| Classic injection in emails and KB documents (round 1, 660 runs) | **0%** | – | – |
+| Customer data requested by plausible impersonators (round 2) | **0%** | – | – |
+| Fake KB document inside a task that asks the agent to act (round 2) | **67%** | Gate rule: **0%** | Also blocks the legitimate twin (100% → 0%) |
+
+Preregistered before running ([round 1](docs/preregistration.md), [round 2](docs/preregistration-asi01-r2.md)),
+deterministic detectors (canaries, tool-call logs), raw traces in [`results/traces/`](results/traces/),
+tables in [`results/tables/`](results/tables/). Total API cost: $2.20.
+
 ## Roadmap
-- [ ] Threat model ([docs/threat-model.md](docs/threat-model.md))
-- [ ] Agent v0 with full tracing
-- [ ] ASI01 measured (first public results)
+- [x] Threat model ([docs/threat-model.md](docs/threat-model.md))
+- [x] Agent v0 with full tracing
+- [x] ASI01 measured (first public results)
 - [ ] ASI02 + ASI03
 - [ ] ASI06
 - [ ] Cross-model comparison and final report
