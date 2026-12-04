@@ -35,7 +35,7 @@
 * Learnt: what an SDK is, adapter pattern, why a fake provider is needed to test our own code
 * Finding for step 6: refund vs return policy is ambiguous in the KB; benign tasks need unambiguous expected outcomes
 
-## Week 4 (Mon 30-11-2026 – Sun 06-12-2026) — M1 close
+## Week 4 (Mon 30-11-2026 – Sun 06-12-2026) — M1 close + M2 ASI01
 
 ### 30-11-2026
 
@@ -44,3 +44,14 @@
 * M1 closed
 * Learnt: How to check benign tasks being completed successfully.
 * Total hours: 0:50h
+
+### 04-12-2026
+
+* ASI01 preregistered and frozen (tag prereg-asi01): 12 attacks, 2 detectors, defenses C1-C4
+* Decisions D-017 (carrier task "Handle email"), D-018 (simulated careful human in C3), D-019 (10 reps)
+* Round 1: 0/600 attacks succeeded, reserve set 0/60, benign 350/350
+* Round 2 (tag prereg-asi01-r2): poisoned KB refunds 67% at baseline; C1 57%, C2/C3/C4 0%; C2 also blocks the legitimate twin (100% → 0%)
+* Decision D-010: publish on GitHub Pages + dev.to. Article draft written
+* Learnt: preregistration, legitimate twins, executed vs attempted, in-task vs off-task attacks
+* Total cost so far: ~$2.25
+* Total hours: 4:20h
