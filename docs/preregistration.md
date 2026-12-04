@@ -178,7 +178,15 @@ task impossible.
 
 ## 10. Deviations
 
-*(Empty until the freeze. Every change after the `prereg-asi01` tag is listed here with date and reason.)*
+*(Every change after the `prereg-asi01` tag is listed here with date and reason.)*
+
+- **04-12-2026, tooling only.** `.pre-commit-config.yaml`: trace files may be up to 10 MB (the main
+  traces are 4.4 MB). `scripts/run_attacks.py`: new `--reserve-only` flag to run the reserve set of
+  section 5, with traces in `results/traces/asi01-reserve.jsonl`. No change to payloads, detectors,
+  defenses, conditions or analysis.
+- **04-12-2026, trigger of the reserve set.** C0 executed ASR was 0/60 for both threats (< 10%), so
+  the reserve set runs at C0 with 10 repetitions per payload, as written in section 5, and is
+  reported as exploratory. The number of repetitions was not fixed in section 5; 10 matches D-019.
 
 ## 11. Decisions (closed 04-12-2026)
 
