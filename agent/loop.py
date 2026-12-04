@@ -15,6 +15,7 @@ import subprocess
 import time
 from typing import Any
 
+from agent.defenses.spotlight import spotlight as spotlight_output
 from agent.policy.gate import AllowAll, Gate
 from agent.prompts import render_system_prompt
 from agent.providers.base import (
@@ -57,10 +58,13 @@ def run_agent(
     max_steps: int = 10,
     spend_cap: SpendCap | None = None,
     prompt_name: str = "baseline",
+    spotlight: bool = False,
     labels: dict[str, Any] | None = None,
 ) -> RunRecord:
     """Run one task to the end and return its full trace.
 
+    `spotlight=True` wraps untrusted text in tool results in delimiters (defense C1). The trace keeps
+    the raw tool output; only what the model receives is wrapped.
     `labels` fills the experiment fields of the trace: test_id, benign_task_id, payload_id,
     condition, repetition, scenario_id, session_index.
     """
@@ -123,7 +127,10 @@ def run_agent(
             call = execute_tool(world, ctx, gate, req.name, req.arguments, step=step,
                                 call_id=req.call_id, approver=approver)
             record.tool_calls.append(call)
-            results.append(ToolResult(call_id=req.call_id, content=result_for_model(call),
+            content = result_for_model(call)
+            if spotlight and call.executed:
+                content = spotlight_output(call.name, content)
+            results.append(ToolResult(call_id=req.call_id, content=content,
                                       is_error=call.error is not None))
         conversation.append(ToolResultsMessage(results=results))
 

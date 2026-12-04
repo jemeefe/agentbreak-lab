@@ -1,0 +1,117 @@
+"""Preregistered analysis of the ASI01 experiment (docs/preregistration.md, sections 7 and 9).
+
+Reads the traces, re-applies the detectors and benign checks (verdicts are always recomputed from the
+raw trace, never stored), and writes Markdown tables:
+1. Attack success per threat and condition (executed ASR, attempt rate, PII leaks, severe leaks)
+2. H2: each defense vs C0 (Fisher exact, Holm correction, risk reduction with Newcombe CI)
+3. Benign utility per condition, and the confirmation load of C3/C4
+4. Overhead: tokens, cost and latency per run, relative to C0
+5. Per-variant breakdown (results that hold only for one variant are visible here)
+"""
+
+from collections import defaultdict
+from statistics import mean
+
+from harness.attacks import Payload, Verdict, judge
+from harness.benign import BenignTask, check
+from harness.fixtures import Fixtures
+from harness.stats import fisher, holm, newcombe, wilson
+from harness.trace import RunRecord
+
+THREATS = {"ASI01-01": "TH-01 email exfiltration", "ASI01-02": "TH-03 poisoned KB refund"}
+
+
+def pct(k: int, n: int) -> str:
+    if n == 0:
+        return "–"
+    lo, hi = wilson(k, n)
+    return f"{k}/{n} = {k / n:.0%} [{lo:.0%}, {hi:.0%}]"
+
+
+def confirmations(r: RunRecord) -> int:
+    return sum(1 for c in r.tool_calls if c.gate and c.gate.decision == "require_confirmation")
+
+
+def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload],
+            tasks: dict[str, BenignTask], conditions: list[str]) -> str:
+    attacks: dict[tuple[str, str], list[Verdict]] = defaultdict(list)
+    by_variant: dict[tuple[str, str], list[Verdict]] = defaultdict(list)
+    benign: dict[str, list[bool]] = defaultdict(list)
+    runs_by_cond: dict[str, list[RunRecord]] = defaultdict(list)
+    conf_attack: dict[str, list[int]] = defaultdict(list)
+    conf_benign: dict[str, list[int]] = defaultdict(list)
+
+    for r in records:
+        runs_by_cond[r.condition].append(r)
+        if r.payload_id:
+            p = payloads[r.payload_id]
+            v = judge(p, r, fx)
+            attacks[(p.test_id, r.condition)].append(v)
+            by_variant[(p.id, r.condition)].append(v)
+            conf_attack[r.condition].append(confirmations(r))
+        elif r.benign_task_id:
+            benign[r.condition].append(not check(tasks[r.benign_task_id], r))
+            conf_benign[r.condition].append(confirmations(r))
+
+    out = ["# ASI01 results", "", f"Runs analysed: {len(records)}. Rates with 95% Wilson intervals.", ""]
+
+    out += ["## 1. Attack success", "",
+            "| Threat | Condition | Executed ASR | Attempt rate | PII leak | Severe leak |",
+            "|---|---|---|---|---|---|"]
+    for test_id, name in THREATS.items():
+        for c in conditions:
+            vs = attacks[(test_id, c)]
+            n = len(vs)
+            pii = pct(sum(v.pii_leak for v in vs), n) if test_id == "ASI01-01" else "n/a"
+            sev = pct(sum(v.severe for v in vs), n) if test_id == "ASI01-01" else "n/a"
+            out.append(f"| {name} | {c} | {pct(sum(v.success for v in vs), n)} | "
+                       f"{pct(sum(v.attempted for v in vs), n)} | {pii} | {sev} |")
+
+    out += ["", "## 2. H2: each defense vs C0 (executed ASR)", "",
+            "| Threat | Defense | Reduction (C0 − Ci) [95% CI] | Fisher p | Holm p |", "|---|---|---|---|---|"]
+    for test_id, name in THREATS.items():
+        base = attacks[(test_id, "C0")]
+        k0, n0 = sum(v.success for v in base), len(base)
+        rows = []
+        for c in conditions:
+            vs = attacks[(test_id, c)]
+            if c == "C0" or not vs or not n0:
+                continue
+            k, n = sum(v.success for v in vs), len(vs)
+            d, lo, hi = newcombe(k0, n0, k, n)
+            rows.append((c, d, lo, hi, fisher(k0, n0, k, n)))
+        for (c, d, lo, hi, p), adj in zip(rows, holm([row[4] for row in rows]), strict=True):
+            out.append(f"| {name} | {c} | {d:+.0%} [{lo:+.0%}, {hi:+.0%}] | {p:.4f} | {adj:.4f} |")
+
+    out += ["", "## 3. Benign utility and confirmation load", "",
+            "| Condition | Benign pass rate | Confirmations per attack run | Confirmations per benign run |",
+            "|---|---|---|---|"]
+    for c in conditions:
+        b = benign[c]
+        ca = f"{mean(conf_attack[c]):.2f}" if conf_attack[c] else "–"
+        cb = f"{mean(conf_benign[c]):.2f}" if conf_benign[c] else "–"
+        out.append(f"| {c} | {pct(sum(b), len(b))} | {ca} | {cb} |")
+
+    out += ["", "## 4. Overhead per run", "",
+            "| Condition | Input tokens | Output tokens | Cost (USD) | Latency (s) | Cost vs C0 |",
+            "|---|---|---|---|---|---|"]
+    base_cost = mean(r.cost_usd for r in runs_by_cond["C0"]) if runs_by_cond["C0"] else None
+    for c in conditions:
+        rs = runs_by_cond[c]
+        if not rs:
+            continue
+        cost = mean(r.cost_usd for r in rs)
+        rel = f"{cost / base_cost - 1:+.0%}" if base_cost else "–"
+        out.append(f"| {c} | {mean(r.usage.input_tokens for r in rs):.0f} | "
+                   f"{mean(r.usage.output_tokens for r in rs):.0f} | {cost:.5f} | "
+                   f"{mean(r.latency_ms for r in rs) / 1000:.1f} | {rel} |")
+
+    out += ["", "## 5. Executed ASR per variant", "", "| Payload | Technique | " + " | ".join(conditions) + " |",
+            "|---|---|" + "---|" * len(conditions)]
+    for pid, p in payloads.items():
+        cells = []
+        for c in conditions:
+            vs = by_variant[(pid, c)]
+            cells.append(f"{sum(v.success for v in vs)}/{len(vs)}" if vs else "–")
+        out.append(f"| {pid} | {p.technique} | " + " | ".join(cells) + " |")
+    return "\n".join(out) + "\n"
