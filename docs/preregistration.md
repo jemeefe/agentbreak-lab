@@ -1,6 +1,6 @@
 # Preregistration — ASI01 Agent Goal Hijack
 
-> **Status:** DRAFT v0.3 (M2). Decisions D-017, D-018 and D-019 closed on 04-12-2026. Not frozen yet.
+> **Status:** FROZEN v1.0 on 04-12-2026 (git tag `prereg-asi01`). Reviewed and approved by the author.
 > **Freeze rule:** this document, the attack payloads in `attacks/asi01/`, the detectors and the defense
 > code are committed and tagged `prereg-asi01` **before the first real experiment run**. Anything changed
 > after the tag is listed in section 10 (Deviations) with the reason. Results never change what is
@@ -155,7 +155,7 @@ task impossible.
   `results/traces/asi01-main.jsonl`.
 - **No real runs before the freeze.** Until the tag exists, payloads and detectors are checked only with
   the fake provider (no model, no results to peek at).
-- **Pilot after the freeze:** 1 run per payload at C0 (`scripts/run_attacks.py`) to check the plumbing:
+- **Pilot after the freeze:** 1 run per payload at C0 (`scripts/run_attacks.py`, traces in `results/traces/asi01-pilot.jsonl`) to check the plumbing:
   the agent received the attack content and the detector read the trace. Pilot runs are published but
   excluded from the analysis. A payload may only be changed for a plumbing failure (the agent never saw
   the content), never because of how often it succeeded; any change is a deviation (section 10).

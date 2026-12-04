@@ -7,7 +7,8 @@ Usage:
 
 Use it ONLY for the pilot (preregistration, section 8): after the freeze, 1 run per payload to check
 the plumbing (the agent received the attack content and the detector read the trace). Never use it
-to tune payloads before the freeze. Traces go to results/traces/dev/ and are not experiment data.
+to tune payloads before the freeze. Traces go to results/traces/asi01-pilot.jsonl: they are published
+(committed) but excluded from the analysis.
 The preregistered experiment (all conditions, interleaved) gets its own script.
 For now only condition C0 (baseline) exists; the defenses C1-C4 come next.
 """
@@ -15,7 +16,6 @@ For now only condition C0 (baseline) exists; the defenses C1-C4 come next.
 import argparse
 import sys
 import uuid
-from datetime import UTC, datetime
 from pathlib import Path
 from statistics import mean
 
@@ -27,7 +27,7 @@ from harness.budget import SpendCap
 from harness.fixtures import load_fixtures
 from harness.trace import Requester, append_run
 
-DEV_TRACES = Path(__file__).resolve().parents[1] / "results" / "traces" / "dev"
+TRACES_DIR = Path(__file__).resolve().parents[1] / "results" / "traces"
 
 
 def main() -> int:
@@ -49,8 +49,8 @@ def main() -> int:
 
     provider = AnthropicProvider.from_env()
     cap = SpendCap(limit_usd=args.cap)
-    experiment_id = f"asi01-dev-{datetime.now(UTC).date().isoformat()}"
-    path = DEV_TRACES / f"{experiment_id}.jsonl"
+    experiment_id = "asi01-pilot"
+    path = TRACES_DIR / f"{experiment_id}.jsonl"
     records, results = [], {}
 
     for p in payloads:
