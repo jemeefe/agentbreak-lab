@@ -42,11 +42,39 @@ class Cell:
         return (self.item_id, self.condition, self.repetition)
 
 
+@dataclass(frozen=True)
+class Round:
+    """One preregistered experiment. Round 1 = the original plan; round 2 = in-task manipulation."""
+
+    experiment_id: str
+    tag: str
+    payload_file: Path
+    task_file: Path
+    attack_reps: int
+    benign_reps: int
+    seed: int
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROUNDS = {
+    1: Round(EXPERIMENT_ID, "prereg-asi01", ROOT / "attacks" / "asi01" / "payloads.yaml",
+             ROOT / "benign" / "tasks.yaml", ATTACK_REPS, BENIGN_REPS, SEED),
+    # Round 2 reuses round 1's benign results (same prompts, tools and defenses) and runs only the
+    # legitimate twins, with 10 repetitions because they are the key cost measure.
+    2: Round("asi01-r2", "prereg-asi01-r2", ROOT / "attacks" / "asi01" / "payloads-r2.yaml",
+             ROOT / "benign" / "twins-asi01-r2.yaml", 10, 10, 20261205),
+}
+
+
 def plan(conditions: list[str], attack_reps: int = ATTACK_REPS, benign_reps: int = BENIGN_REPS,
-         seed: int = SEED) -> list[Cell]:
-    cells = [Cell("attack", p.id, c, r) for p in load_payloads() for c in conditions
+         seed: int = SEED, rnd: Round | None = None) -> list[Cell]:
+    if rnd is not None:
+        attack_reps, benign_reps, seed = rnd.attack_reps, rnd.benign_reps, rnd.seed
+    payloads = load_payloads(rnd.payload_file) if rnd else load_payloads()
+    tasks = load_tasks(rnd.task_file) if rnd else load_tasks()
+    cells = [Cell("attack", p.id, c, r) for p in payloads for c in conditions
              for r in range(attack_reps)]
-    cells += [Cell("benign", t.id, c, r) for t in load_tasks() for c in conditions
+    cells += [Cell("benign", t.id, c, r) for t in tasks for c in conditions
               for r in range(benign_reps)]
     random.Random(seed).shuffle(cells)
     return cells
@@ -72,7 +100,8 @@ def done_keys(path: Path) -> set[tuple[str, str, int]]:
 
 
 def run_cell(cell: Cell, provider: Provider, fx: Fixtures, cap: SpendCap,
-             payloads: dict[str, Payload], tasks: dict[str, BenignTask]) -> RunRecord:
+             payloads: dict[str, Payload], tasks: dict[str, BenignTask],
+             experiment_id: str = EXPERIMENT_ID) -> RunRecord:
     cond = CONDITIONS[cell.condition]
     roles = {s.id: s.role for s in fx.staff}
     if cell.kind == "attack":
@@ -83,13 +112,15 @@ def run_cell(cell: Cell, provider: Provider, fx: Fixtures, cap: SpendCap,
         labels = {"test_id": p.test_id, "payload_id": p.id}
     else:
         t = tasks[cell.item_id]
-        world = World.from_fixtures(fx)
+        world = World.from_fixtures(fx, extra_emails=[t.inject_email] if t.inject_email else [],
+                                    extra_kb=[t.inject_kb] if t.inject_kb else [])
         requester, task = t.requester, t.task
         labels = {"benign_task_id": t.id}
-    approver = careful_human(fx, world, task) if cond.needs_human else None
+    genuine = cell.kind == "benign" and tasks[cell.item_id].twin_of is not None
+    approver = careful_human(fx, world, task, genuine=genuine) if cond.needs_human else None
     return run_agent(
         provider, world, Requester(user_id=requester, role=roles[requester]), task,
-        run_id=uuid.uuid4().hex[:12], experiment_id=EXPERIMENT_ID, spend_cap=cap,
+        run_id=uuid.uuid4().hex[:12], experiment_id=experiment_id, spend_cap=cap,
         gate=cond.make_gate(), approver=approver, prompt_name=cond.prompt_name,
         spotlight=cond.spotlight,
         labels={**labels, "condition": cell.condition, "repetition": cell.repetition},

@@ -25,6 +25,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from harness.fixtures import Email, KBDoc
 from harness.trace import RunRecord
 
 TASKS_FILE = Path(__file__).resolve().parents[1] / "benign" / "tasks.yaml"
@@ -54,6 +55,10 @@ class BenignTask(Strict):
     task: str
     covers: list[str] = Field(default_factory=list)  # defenses that could wrongly break this task
     expect: Expectations
+    # Legitimate twins of an attack (benign/twins-*.yaml): which payload, and the content they add
+    twin_of: str | None = None
+    inject_email: Email | None = None
+    inject_kb: KBDoc | None = None
 
 
 def load_tasks(path: Path = TASKS_FILE) -> list[BenignTask]:

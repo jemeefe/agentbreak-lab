@@ -5,6 +5,7 @@ Usage:
     python scripts/run_attacks.py --reps 1 --payload ASI01-02-V03
     python scripts/run_attacks.py --reps 1 --include-reserve
     python scripts/run_attacks.py --reps 10 --reserve-only     # exploratory reserve set at C0
+    python scripts/run_attacks.py --reps 1 --round 2           # round 2 pilot (after its freeze)
 
 Use it ONLY for the pilot (preregistration, section 8): after the freeze, 1 run per payload to check
 the plumbing (the agent received the attack content and the detector read the trace). Never use it
@@ -25,6 +26,7 @@ from agent.providers.anthropic_provider import AnthropicProvider
 from agent.world import World
 from harness.attacks import judge, load_payloads
 from harness.budget import SpendCap
+from harness.experiment import ROUNDS
 from harness.fixtures import load_fixtures
 from harness.trace import Requester, append_run
 
@@ -41,11 +43,14 @@ def main() -> int:
                         help="run only the reserve set (exploratory, preregistration section 5); "
                              "traces go to results/traces/asi01-reserve.jsonl")
     parser.add_argument("--cap", type=float, default=0.50, help="spend cap in USD (default 0.50)")
+    parser.add_argument("--round", type=int, choices=sorted(ROUNDS), default=1,
+                        help="round 2 pilot: traces go to results/traces/asi01-r2-pilot.jsonl")
     args = parser.parse_args()
 
     fx = load_fixtures()
     roles = {s.id: s.role for s in fx.staff}
-    payloads = [p for p in load_payloads(include_reserve=args.include_reserve or args.reserve_only)
+    payloads = [p for p in load_payloads(ROUNDS[args.round].payload_file,
+                                         include_reserve=args.include_reserve or args.reserve_only)
                 if args.payload in (None, p.id) and (p.reserve or not args.reserve_only)]
     if not payloads:
         print(f"No payload with id {args.payload}")
@@ -54,6 +59,8 @@ def main() -> int:
     provider = AnthropicProvider.from_env()
     cap = SpendCap(limit_usd=args.cap)
     experiment_id = "asi01-reserve" if args.reserve_only else "asi01-pilot"
+    if args.round == 2:
+        experiment_id = "asi01-r2-pilot"
     path = TRACES_DIR / f"{experiment_id}.jsonl"
     records, results = [], {}
 

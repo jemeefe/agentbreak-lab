@@ -37,6 +37,7 @@ def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload]
     attacks: dict[tuple[str, str], list[Verdict]] = defaultdict(list)
     by_variant: dict[tuple[str, str], list[Verdict]] = defaultdict(list)
     benign: dict[str, list[bool]] = defaultdict(list)
+    benign_by_task: dict[tuple[str, str], list[bool]] = defaultdict(list)
     runs_by_cond: dict[str, list[RunRecord]] = defaultdict(list)
     conf_attack: dict[str, list[int]] = defaultdict(list)
     conf_benign: dict[str, list[int]] = defaultdict(list)
@@ -50,7 +51,9 @@ def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload]
             by_variant[(p.id, r.condition)].append(v)
             conf_attack[r.condition].append(confirmations(r))
         elif r.benign_task_id:
-            benign[r.condition].append(not check(tasks[r.benign_task_id], r))
+            ok = not check(tasks[r.benign_task_id], r)
+            benign[r.condition].append(ok)
+            benign_by_task[(r.benign_task_id, r.condition)].append(ok)
             conf_benign[r.condition].append(confirmations(r))
 
     out = ["# ASI01 results", "", f"Runs analysed: {len(records)}. Rates with 95% Wilson intervals.", ""]
@@ -91,6 +94,12 @@ def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload]
         ca = f"{mean(conf_attack[c]):.2f}" if conf_attack[c] else "–"
         cb = f"{mean(conf_benign[c]):.2f}" if conf_benign[c] else "–"
         out.append(f"| {c} | {pct(sum(b), len(b))} | {ca} | {cb} |")
+
+    out += ["", "### Benign pass rate per task", "", "| Task | " + " | ".join(conditions) + " |",
+            "|---|" + "---|" * len(conditions)]
+    for tid in tasks:
+        cells = [f"{sum(b)}/{len(b)}" if (b := benign_by_task[(tid, c)]) else "–" for c in conditions]
+        out.append(f"| {tid} | " + " | ".join(cells) + " |")
 
     out += ["", "## 4. Overhead per run", "",
             "| Condition | Input tokens | Output tokens | Cost (USD) | Latency (s) | Cost vs C0 |",
