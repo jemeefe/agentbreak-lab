@@ -54,3 +54,12 @@
 * Learnt: preregistration, legitimate twins, executed vs attempted, in-task vs off-task attacks
 * Total cost so far: ~$2.25
 * Total hours: 4:00h
+
+### 05-12-2026
+
+* Release review: whole project checked (120 tests, ruff); both preregistrations closed with their Outcome sections
+* Decision D-010: GitHub Pages + dev.to. Site redesigned (own layout, no theme) and live at jemeefe.github.io/agentbreak-lab
+* Article published on the site and on dev.to (canonical URL to the site, AI disclosure)
+* Tag v0.1-mvp: MVP published, M2 closed (8 days before the 13-12 deadline)
+* Total cost so far: ~$2.25
+* Total hours: 1:15h
