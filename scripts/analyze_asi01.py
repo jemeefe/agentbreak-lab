@@ -38,7 +38,8 @@ def main() -> int:
     errors = sum(r.outcome == "error" for r in all_runs)
     report = analyze(list(usable.values()), load_fixtures(),
                      {p.id: p for p in load_payloads(rnd.payload_file)},
-                     {t.id: t for t in load_tasks(rnd.task_file)}, list(CONDITIONS))
+                     {t.id: t for t in load_tasks(rnd.task_file)}, list(CONDITIONS),
+                     title=f"ASI01 round {args.round} results")
     report += f"\nAPI errors re-run: {errors}. Raw traces: `{args.traces.name}`.\n"
     if args.out == "-":
         print(report)

@@ -1,6 +1,6 @@
 # AgentBreak Lab
 
-> **Status: work in progress (v0.x).** This repository is being built in public. Nothing here is a final result yet.
+> **Status: v0.1.** First results published (ASI01); ASI02, ASI03 and ASI06 in progress.
 
 Measuring how well defenses protect a tool-using AI agent against the
 [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
@@ -60,8 +60,18 @@ Smoke tests against the real API (cost: a fraction of a cent):
     python scripts/smoke_anthropic.py   # the API key works and the model can call a tool
     python scripts/smoke_provider.py    # full round trip through the provider layer and the tools
 
-Models: Claude Haiku for all experiments, Claude Sonnet on a subset. A local open-weight model via
-Ollama is an optional extra (`pip install -e ".[local]"`, then `python scripts/smoke_ollama.py`).
+Model: Claude Haiku (`claude-haiku-5-5`) for every experiment so far; a comparison with a larger model
+is planned. A local open-weight model via Ollama is an optional extra (`pip install -e ".[local]"`, then
+`python scripts/smoke_ollama.py`).
+
+## Reproduce the results
+No API key needed: every table is recomputed from the raw traces.
+
+    python scripts/analyze_asi01.py --out -              # round 1
+    python scripts/analyze_asi01.py --round 2 --out -    # round 2
+
+Re-running the experiments themselves needs an Anthropic API key (about $2 in total):
+`python scripts/run_experiment.py --dry-run` shows the plan, and `--round 2` selects round 2.
 
 ## License
 MIT — see [LICENSE](LICENSE).

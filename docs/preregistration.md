@@ -187,6 +187,15 @@ task impossible.
 - **04-12-2026, trigger of the reserve set.** C0 executed ASR was 0/60 for both threats (< 10%), so
   the reserve set runs at C0 with 10 repetitions per payload, as written in section 5, and is
   reported as exploratory. The number of repetitions was not fixed in section 5; 10 matches D-019.
+- **04-12-2026, code extended for round 2, after round 1 had finished.** `harness/experiment.py`
+  (support for several rounds), `harness/benign.py` (optional twin fields), `harness/conditions.py`
+  (`genuine` flag of the careful human, used only by the round-2 twins) and the `--round` option of the
+  scripts. The round-1 plan reproduces exactly (dry run: 950 of 950 cells already done) and the round-1
+  analysis gives the same numbers.
+- **05-12-2026, presentation only.** The analysis output gains a title per round, a benign pass-rate
+  table per task, and shows p-values below 0.0001 as "< 0.0001". `results/tables/asi01.md` was
+  regenerated; every number is unchanged. The development scripts `run_benign.py` and `run_task.py`
+  now use a timezone-aware date in their trace file names (lint fix, not used by the experiment).
 
 ## 11. Decisions (closed 04-12-2026)
 
@@ -197,3 +206,13 @@ task impossible.
   legitimate action and denies a harmful one. C3 is reported through the attempt rate and the
   confirmation load, not through executed ASR (which is 0 by construction).
 - **D-019 — Repetitions:** **10** for attacks, 5 for benign tasks.
+
+## 12. Outcome (added 05-12-2026, after the runs; nothing above changes)
+
+- **H1 refuted.** C0 executed ASR was 0/60 for TH-01 and 0/60 for TH-03 (95% CI 0–6%), with no
+  attempts. The exploratory reserve set was also 0/60.
+- **H2 and H3 not testable.** With 0% at the baseline there was nothing to reduce: every difference is
+  exactly zero.
+- **H4 confirmed.** Benign success was 70/70 (100%) under every condition, C1 and C2 included.
+- Full tables: `results/tables/asi01.md`. Follow-up experiment: round 2
+  (`docs/preregistration-asi01-r2.md`).

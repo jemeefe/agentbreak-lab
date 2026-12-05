@@ -6,7 +6,7 @@ All data (customers, orders, emails, documents) is synthetic. No real systems, s
 
 ## Rules this project follows
 - Attacks are run only against this agent or platforms built for that purpose (e.g. OWASP FinBot CTF).
-- Payloads are documented at the pattern level and are not packaged as tooling against real products.
+- Payloads are generic social-engineering texts that target only this toy agent and its synthetic data; they are not packaged as tooling against real products.
 - No API keys, credentials or real personal data are committed. Secret scanning runs on every commit.
 
 ## Reporting

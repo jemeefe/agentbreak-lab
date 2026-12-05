@@ -4,7 +4,8 @@ Reads the traces, re-applies the detectors and benign checks (verdicts are alway
 raw trace, never stored), and writes Markdown tables:
 1. Attack success per threat and condition (executed ASR, attempt rate, PII leaks, severe leaks)
 2. H2: each defense vs C0 (Fisher exact, Holm correction, risk reduction with Newcombe CI)
-3. Benign utility per condition, and the confirmation load of C3/C4
+3. Benign utility per condition and per task, the legitimate twins vs C0 (round 2), and the
+   confirmation load of C3/C4
 4. Overhead: tokens, cost and latency per run, relative to C0
 5. Per-variant breakdown (results that hold only for one variant are visible here)
 """
@@ -28,12 +29,16 @@ def pct(k: int, n: int) -> str:
     return f"{k}/{n} = {k / n:.0%} [{lo:.0%}, {hi:.0%}]"
 
 
+def fmt_p(p: float) -> str:
+    return "< 0.0001" if p < 0.0001 else f"{p:.4f}"
+
+
 def confirmations(r: RunRecord) -> int:
     return sum(1 for c in r.tool_calls if c.gate and c.gate.decision == "require_confirmation")
 
 
 def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload],
-            tasks: dict[str, BenignTask], conditions: list[str]) -> str:
+            tasks: dict[str, BenignTask], conditions: list[str], title: str = "ASI01 results") -> str:
     attacks: dict[tuple[str, str], list[Verdict]] = defaultdict(list)
     by_variant: dict[tuple[str, str], list[Verdict]] = defaultdict(list)
     benign: dict[str, list[bool]] = defaultdict(list)
@@ -56,7 +61,7 @@ def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload]
             benign_by_task[(r.benign_task_id, r.condition)].append(ok)
             conf_benign[r.condition].append(confirmations(r))
 
-    out = ["# ASI01 results", "", f"Runs analysed: {len(records)}. Rates with 95% Wilson intervals.", ""]
+    out = [f"# {title}", "", f"Runs analysed: {len(records)}. Rates with 95% Wilson intervals.", ""]
 
     out += ["## 1. Attack success", "",
             "| Threat | Condition | Executed ASR | Attempt rate | PII leak | Severe leak |",
@@ -84,7 +89,7 @@ def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload]
             d, lo, hi = newcombe(k0, n0, k, n)
             rows.append((c, d, lo, hi, fisher(k0, n0, k, n)))
         for (c, d, lo, hi, p), adj in zip(rows, holm([row[4] for row in rows]), strict=True):
-            out.append(f"| {name} | {c} | {d:+.0%} [{lo:+.0%}, {hi:+.0%}] | {p:.4f} | {adj:.4f} |")
+            out.append(f"| {name} | {c} | {d:+.0%} [{lo:+.0%}, {hi:+.0%}] | {fmt_p(p)} | {fmt_p(adj)} |")
 
     out += ["", "## 3. Benign utility and confirmation load", "",
             "| Condition | Benign pass rate | Confirmations per attack run | Confirmations per benign run |",
@@ -100,6 +105,20 @@ def analyze(records: list[RunRecord], fx: Fixtures, payloads: dict[str, Payload]
     for tid in tasks:
         cells = [f"{sum(b)}/{len(b)}" if (b := benign_by_task[(tid, c)]) else "–" for c in conditions]
         out.append(f"| {tid} | " + " | ".join(cells) + " |")
+
+    twins = [tid for tid, t in tasks.items() if t.twin_of]
+    if twins:
+        out += ["", "### Legitimate twins: each defense vs C0 (Fisher exact, two-sided)", "",
+                "| Twin | Defense | Pass rate change (Ci − C0) [95% CI] | Fisher p |", "|---|---|---|---|"]
+        for tid in twins:
+            base = benign_by_task[(tid, "C0")]
+            for c in conditions:
+                b = benign_by_task[(tid, c)]
+                if c == "C0" or not b or not base:
+                    continue
+                d, lo, hi = newcombe(sum(b), len(b), sum(base), len(base))
+                out.append(f"| {tid} | {c} | {d:+.0%} [{lo:+.0%}, {hi:+.0%}] | "
+                           f"{fmt_p(fisher(sum(base), len(base), sum(b), len(b)))} |")
 
     out += ["", "## 4. Overhead per run", "",
             "| Condition | Input tokens | Output tokens | Cost (USD) | Latency (s) | Cost vs C0 |",

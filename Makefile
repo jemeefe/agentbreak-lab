@@ -1,5 +1,5 @@
 # On Windows without make, run the commands under each target manually (or use WSL).
-.PHONY: setup test lint smoke-anthropic smoke-provider smoke-ollama freeze
+.PHONY: setup test lint analyze smoke-anthropic smoke-provider smoke-ollama freeze
 
 setup:
 	pip install -e ".[dev]"
@@ -24,3 +24,7 @@ smoke-ollama:
 # Pin exact versions once everything works
 freeze:
 	pip freeze --exclude-editable > requirements.lock
+
+analyze:
+	python scripts/analyze_asi01.py
+	python scripts/analyze_asi01.py --round 2

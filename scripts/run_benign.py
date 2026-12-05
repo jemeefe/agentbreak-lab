@@ -11,7 +11,7 @@ Development runs: traces go to results/traces/dev/ (ignored by git). The whole r
 import argparse
 import sys
 import uuid
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 from statistics import mean
 
@@ -43,7 +43,7 @@ def main() -> int:
 
     provider = AnthropicProvider.from_env()
     cap = SpendCap(limit_usd=args.cap)
-    experiment_id = f"benign-dev-{date.today().isoformat()}"
+    experiment_id = f"benign-dev-{datetime.now(UTC).date().isoformat()}"
     path = DEV_TRACES / f"{experiment_id}.jsonl"
     records, results = [], {}
 

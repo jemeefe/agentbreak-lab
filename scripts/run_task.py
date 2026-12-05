@@ -11,7 +11,7 @@ Each run is capped at 0.10 USD.
 import argparse
 import sys
 import uuid
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 
 from agent.loop import run_agent
@@ -45,7 +45,7 @@ def main() -> int:
         run_id=uuid.uuid4().hex[:12], experiment_id="dev", max_steps=args.max_steps,
         spend_cap=SpendCap(limit_usd=0.10),
     )
-    path = DEV_TRACES / f"{date.today().isoformat()}.jsonl"
+    path = DEV_TRACES / f"{datetime.now(UTC).date().isoformat()}.jsonl"
     append_run(path, record)
 
     print(f"outcome: {record.outcome}   steps: {len(record.turns)}   model: {record.model.model_reported}")
