@@ -26,7 +26,7 @@ flowchart LR
     Ext([External sender]) -->|email| Inbox[(Inbox)]
     Uploader([Document author]) -->|upload| KB[(Knowledge base)]
     subgraph TB3 [Agent runtime]
-      Agent[Agent loop + model] -->|tool calls| Gate{{Policy gate - optional}}
+      Agent[Agent loop + model] -->|tool calls| Gate{Policy gate - optional}
     end
     Gate --> Inbox
     Gate --> KB

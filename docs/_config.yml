@@ -1,9 +1,24 @@
 # GitHub Pages (D-010): the site is built from this docs/ folder on main.
+# No theme: the look comes from _layouts/ and assets/css/site.css.
 title: AgentBreak Lab
 description: Measured red teaming and hardening of a tool-using AI agent (OWASP Top 10 for Agentic Applications)
 author: Jordi Marín Fiol
-theme: minima
 url: https://jemeefe.github.io
 baseurl: /agentbreak-lab
+repo_url: https://github.com/jemeefe/agentbreak-lab
+theme: null
 markdown: kramdown
+lang: en
+
+plugins:
+  - jekyll-seo-tag
+
+# Docs without front matter (threat model, preregistrations) take their title
+# from their first heading; the layout prints it, so it is removed from the body.
+titles_from_headings:
+  strip_title: true
+# Do not also publish the raw .md copies of those docs.
+optional_front_matter:
+  remove_originals: true
+
 exclude: [log.md]

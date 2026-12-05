@@ -3,17 +3,68 @@ layout: home
 title: AgentBreak Lab
 ---
 
-Measured red teaming and hardening of a tool-using AI agent against the
-[OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
-Code, data and raw traces: [github.com/jemeefe/agentbreak-lab](https://github.com/jemeefe/agentbreak-lab).
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Open research on AI agent security</p>
+    <h1>AgentBreak Lab</h1>
+    <p class="lead">Measured red teaming and hardening of a tool-using AI agent against the
+      <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications</a>.
+      Attacks are preregistered, every verdict is a deterministic check on the trace, and the raw traces are public.</p>
+    <p class="actions">
+      <a class="button primary" href="{{ '/articles/01-asi01-goal-hijack.html' | relative_url }}">Read the first article</a>
+      <a class="button" href="{{ site.repo_url }}">Code and data on GitHub</a>
+    </p>
+  </div>
+</section>
 
-## Articles
+<section id="articles" class="section">
+  <div class="wrap">
+    <h2 class="section-title">Articles</h2>
+    <a class="card article-card" href="{{ '/articles/01-asi01-goal-hijack.html' | relative_url }}">
+      <p class="card-meta"><span class="tag">ASI01</span> Agent Goal Hijack · 1,428 preregistered runs</p>
+      <h3>Prompt injection didn't break my AI agent. Fake company data did.</h3>
+      <p class="card-text">What OWASP ASI01 attacks actually work against a tool-using agent, and what each defense costs.</p>
+      <dl class="stats">
+        <div><dt>0 / 660</dt><dd>classic prompt injections succeeded</dd></div>
+        <div><dt>67%</dt><dd>fake-data attacks succeeded with no defenses</dd></div>
+        <div><dt>$2.20</dt><dd>total API cost of the experiment</dd></div>
+      </dl>
+      <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
+    </a>
+    <p class="next">Coming next: ASI02 (tool misuse) and ASI03 (privilege abuse), then memory poisoning (ASI06).</p>
+  </div>
+</section>
 
-- [Prompt injection didn't break my AI agent. Fake company data did.](articles/01-asi01-goal-hijack.html)
-  (ASI01 Agent Goal Hijack, 1,428 preregistered runs)
+<section id="method" class="section alt">
+  <div class="wrap">
+    <h2 class="section-title">How it is measured</h2>
+    <div class="grid three">
+      <div class="feature">
+        <h3>Preregistered</h3>
+        <p>Hypotheses, attacks, defenses and statistical tests are frozen in a git tag before the first real run.</p>
+      </div>
+      <div class="feature">
+        <h3>Deterministic verdicts</h3>
+        <p>Canary tokens and rule-based detectors check each run's trace. No LLM judges anything.</p>
+      </div>
+      <div class="feature">
+        <h3>Defenses pay their cost</h3>
+        <p>Every defense also runs against normal tasks and legitimate twins of the attacks, to see what it breaks.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-## Documents
-
-- [Threat model](threat-model.html)
-- [Preregistration: ASI01 round 1](preregistration.html)
-- [Preregistration: ASI01 round 2](preregistration-asi01-r2.html)
+<section id="documents" class="section">
+  <div class="wrap">
+    <h2 class="section-title">Documents</h2>
+    <ul class="doc-list">
+      <li><a href="{{ '/threat-model.html' | relative_url }}">Threat model</a>
+        <span>Data flow, trust boundaries and STRIDE, mapped to OWASP ASI risks.</span></li>
+      <li><a href="{{ '/preregistration.html' | relative_url }}">Preregistration: ASI01 round 1</a>
+        <span>Classic prompt injection. Frozen as <code>prereg-asi01</code>.</span></li>
+      <li><a href="{{ '/preregistration-asi01-r2.html' | relative_url }}">Preregistration: ASI01 round 2</a>
+        <span>In-task manipulation. Frozen as <code>prereg-asi01-r2</code>.</span></li>
+    </ul>
+  </div>
+</section>

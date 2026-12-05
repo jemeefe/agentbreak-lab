@@ -25,7 +25,8 @@ All data is synthetic. Only this toy agent (and purpose-built targets) are teste
 
 ## First results: ASI01 Agent Goal Hijack
 
-Article: [Prompt injection didn't break my AI agent. Fake company data did.](docs/articles/01-asi01-goal-hijack.md)
+Article: [Prompt injection didn't break my AI agent. Fake company data did.](https://jemeefe.github.io/agentbreak-lab/articles/01-asi01-goal-hijack.html)
+(also on [dev.to](https://dev.to/jemeefe/prompt-injection-didnt-break-my-ai-agent-fake-company-data-did-29nd); source: [docs/articles/](docs/articles/01-asi01-goal-hijack.md))
 
 | | Attack success without defenses | Best defense | Its price |
 |---|---|---|---|
