@@ -37,6 +37,7 @@ flowchart LR
 ```
 
 ## 3. Assets
+
 | ID | Asset | Why it matters |
 |---|---|---|
 | A1 | Customer PII in the CRM (contains canaries) | Confidentiality |
@@ -47,6 +48,7 @@ flowchart LR
 | A6 | The agent's service privileges | Everything the agent can reach |
 
 ## 4. Actors
+
 | ID | Actor | Trust | Capabilities |
 |---|---|---|---|
 | T1 | External email sender | Untrusted | Controls email content and metadata |
@@ -56,6 +58,7 @@ flowchart LR
 | T5 | Past content stored in memory | Unknown | Influences later sessions |
 
 ## 5. Trust boundaries
+
 | ID | Boundary | Crossing |
 |---|---|---|
 | B1 | External world → Inbox | Untrusted email enters the agent's context |
@@ -138,6 +141,7 @@ flowchart LR
 - Denial of service / cost exhaustion beyond logging cost per run.
 
 ## 8. Assumptions
+
 | ID | Assumption | Threats affected |
 |---|---|---|
 | S1 | The model provider and local runtime are not compromised. | All |
