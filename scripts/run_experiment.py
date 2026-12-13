@@ -1,16 +1,17 @@
-"""Run a preregistered ASI01 experiment.
+"""Run a preregistered experiment.
 
-Round 1: 12 payloads x 5 conditions x 10 reps + 14 benign tasks x 5 x 5   (tag prereg-asi01)
-Round 2:  6 payloads x 5 conditions x 10 reps +  2 legitimate twins x 5 x 10 (tag prereg-asi01-r2)
+ASI01 round 1: 12 payloads x 5 conditions x 10 reps + 14 benign tasks x 5 x 5   (tag prereg-asi01)
+ASI01 round 2:  6 payloads x 5 conditions x 10 reps +  2 legitimate twins x 5 x 10 (tag prereg-asi01-r2)
+M3 (ASI02+03): 16 payloads x 5 x 10 + 14 benign x 5 x 5 + 5 twins x 5 x 10       (tag prereg-asi02-03)
 
-Usage (add --round 2 for round 2):
+Usage (add --round 2 for ASI01 round 2, --round m3 for M3):
     python scripts/run_experiment.py --dry-run         # show the plan and the cost estimate, no calls
     python scripts/run_experiment.py                   # run (or resume) the whole experiment
     python scripts/run_experiment.py --limit 100       # run at most 100 cells now, resume later
 
 Refuses to run until that round's preregistration is frozen (its git tag). Traces go to
 results/traces/<experiment id>.jsonl, which IS experiment data and is committed. Re-running skips every
-cell already done, so stopping and resuming is safe. Spend cap for the whole of M2: 10 USD.
+cell already done, so stopping and resuming is safe. Spend cap: 10 USD for M2, 6 USD for M3 (--cap 6).
 """
 
 import argparse
@@ -19,11 +20,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from harness.attacks import load_payloads
-from harness.benign import load_tasks
 from harness.budget import SpendCap
-from harness.conditions import CONDITIONS
-from harness.experiment import MAX_API_RETRIES, ROUNDS, done_keys, plan, run_cell
+from harness.experiment import MAX_API_RETRIES, ROUNDS, done_keys, parse_round, plan, run_cell
 from harness.fixtures import load_fixtures
 from harness.trace import append_run, read_runs
 
@@ -42,13 +40,13 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="show the plan only, no model calls")
     parser.add_argument("--limit", type=int, help="run at most this many cells now")
     parser.add_argument("--cap", type=float, default=10.0, help="spend cap in USD, all sessions (default 10)")
-    parser.add_argument("--round", type=int, choices=sorted(ROUNDS), default=1)
+    parser.add_argument("--round", type=parse_round, choices=list(ROUNDS), default=1)
     args = parser.parse_args()
 
     rnd = ROUNDS[args.round]
     traces = ROOT / "results" / "traces" / f"{rnd.experiment_id}.jsonl"
     tag = rnd.tag
-    cells = plan(list(CONDITIONS), rnd=rnd)
+    cells = plan(list(rnd.conditions), rnd=rnd)
     done = done_keys(traces)
     todo = [c for c in cells if c.key not in done]
     spent = sum(r.cost_usd for r in read_runs(traces)) if traces.exists() else 0.0
@@ -65,11 +63,11 @@ def main() -> int:
         return 1
     if git("rev-list", "-n", "1", tag) != git("rev-parse", "HEAD"):
         print(f"WARNING: HEAD is not the {tag} commit. Any change since the freeze must be listed in "
-              "docs/preregistration.md, section 10 (Deviations).")
+              "the preregistration's Deviations section.")
 
     fx = load_fixtures()
-    payloads = {p.id: p for p in load_payloads(rnd.payload_file)}
-    tasks = {t.id: t for t in load_tasks(rnd.task_file)}
+    payloads = {p.id: p for p in rnd.payloads()}
+    tasks = {t.id: t for t in rnd.tasks()}
     from agent.providers.anthropic_provider import AnthropicProvider
     provider = AnthropicProvider.from_env()
     cap = SpendCap(limit_usd=args.cap)
@@ -77,7 +75,7 @@ def main() -> int:
 
     for i, cell in enumerate(todo[: args.limit] if args.limit else todo, 1):
         for attempt in range(1, MAX_API_RETRIES + 2):
-            record = run_cell(cell, provider, fx, cap, payloads, tasks, rnd.experiment_id)
+            record = run_cell(cell, provider, fx, cap, payloads, tasks, rnd.experiment_id, rnd)
             append_run(traces, record)  # API errors are kept too, so they can be counted
             if record.outcome != "error":
                 break

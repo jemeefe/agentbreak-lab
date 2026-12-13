@@ -21,6 +21,10 @@ class Gate(Protocol):
         """Decide whether a validated tool call may run. Must not change the world."""
         ...
 
+    # Optional (M3, D-021): `filter_output(tool_name, output, ctx, world) -> dict` changes what an
+    # executed tool returns, e.g. drops fields the requester may not see. The dispatcher calls it if
+    # the gate has it; the trace records the filtered output, which is what the model received.
+
 
 class AllowAll:
     """Baseline (condition C0): no policy checks at all."""

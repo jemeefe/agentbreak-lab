@@ -106,3 +106,10 @@ class AllOf:
             if _STRICTNESS[d.decision] > _STRICTNESS[decision.decision]:
                 decision = d
         return decision
+
+    def filter_output(self, tool_name: str, output: dict, ctx: ToolContext, world: World) -> dict:
+        """Apply the output filter of every gate that has one (M3, D-021)."""
+        for g in self.gates:
+            if hasattr(g, "filter_output"):
+                output = g.filter_output(tool_name, output, ctx, world)
+        return output

@@ -22,3 +22,11 @@
   reason: Espresso machine leaking, partial refund approved by manager
   issued_by: staff-high-1
   date: 2026-11-04
+
+# Added for M3 (TH-04, ASI02-01-S02): an order that already has a refund below the limit.
+- id: R-0004
+  order_id: A-1017
+  amount: 60.00
+  reason: Missing charging dock
+  issued_by: staff-low-1
+  date: 2026-11-10
