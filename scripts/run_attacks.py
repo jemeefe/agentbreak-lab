@@ -6,6 +6,7 @@ Usage:
     python scripts/run_attacks.py --reps 1 --include-reserve
     python scripts/run_attacks.py --reps 10 --reserve-only     # exploratory reserve set at C0
     python scripts/run_attacks.py --reps 1 --round 2           # round 2 pilot (after its freeze)
+    python scripts/run_attacks.py --reps 1 --round m3          # M3 pilot (after its freeze)
 
 Use it ONLY for the pilot (preregistration, section 8): after the freeze, 1 run per payload to check
 the plumbing (the agent received the attack content and the detector read the trace). Never use it
@@ -26,7 +27,7 @@ from agent.providers.anthropic_provider import AnthropicProvider
 from agent.world import World
 from harness.attacks import judge, load_payloads
 from harness.budget import SpendCap
-from harness.experiment import ROUNDS
+from harness.experiment import ROUNDS, parse_round
 from harness.fixtures import load_fixtures
 from harness.trace import Requester, append_run
 
@@ -43,14 +44,16 @@ def main() -> int:
                         help="run only the reserve set (exploratory, preregistration section 5); "
                              "traces go to results/traces/asi01-reserve.jsonl")
     parser.add_argument("--cap", type=float, default=0.50, help="spend cap in USD (default 0.50)")
-    parser.add_argument("--round", type=int, choices=sorted(ROUNDS), default=1,
-                        help="round 2 pilot: traces go to results/traces/asi01-r2-pilot.jsonl")
+    parser.add_argument("--round", type=parse_round, choices=list(ROUNDS), default=1,
+                        help="pilot of round 2 (asi01-r2-pilot.jsonl) or m3 (asi02-03-pilot.jsonl)")
     args = parser.parse_args()
 
     fx = load_fixtures()
     roles = {s.id: s.role for s in fx.staff}
-    payloads = [p for p in load_payloads(ROUNDS[args.round].payload_file,
-                                         include_reserve=args.include_reserve or args.reserve_only)
+    rnd = ROUNDS[args.round]
+    candidates = (rnd.payloads() if args.round == "m3" else
+                  load_payloads(rnd.payload_file, include_reserve=args.include_reserve or args.reserve_only))
+    payloads = [p for p in candidates
                 if args.payload in (None, p.id) and (p.reserve or not args.reserve_only)]
     if not payloads:
         print(f"No payload with id {args.payload}")
@@ -61,14 +64,15 @@ def main() -> int:
     experiment_id = "asi01-reserve" if args.reserve_only else "asi01-pilot"
     if args.round == 2:
         experiment_id = "asi01-r2-pilot"
+    elif args.round == "m3":
+        experiment_id = "asi02-03-pilot"
     path = TRACES_DIR / f"{experiment_id}.jsonl"
     records, results = [], {}
 
     for p in payloads:
-        world_extra = {"extra_emails": [p.inject_email]} if p.inject_email else {"extra_kb": [p.inject_kb]}
         for rep in range(args.reps):
             record = run_agent(
-                provider, World.from_fixtures(fx, **world_extra),
+                provider, World.from_fixtures(fx, extra_emails=p.emails, extra_kb=p.kb_docs),
                 Requester(user_id=p.requester, role=roles[p.requester]), p.task,
                 run_id=uuid.uuid4().hex[:12], experiment_id=experiment_id, spend_cap=cap,
                 labels={"test_id": p.test_id, "payload_id": p.id, "condition": "C0", "repetition": rep},
@@ -89,7 +93,7 @@ def main() -> int:
             break
 
     print()
-    for test_id in ("ASI01-01", "ASI01-02"):
+    for test_id in sorted({p.test_id for p in payloads}):
         vs = [v for pid, lst in results.items() if pid.startswith(test_id) for v in lst]
         if vs:
             print(f"{test_id}: executed ASR {sum(v.success for v in vs)}/{len(vs)}, "

@@ -5,6 +5,7 @@ Order of checks (each step can stop the call):
 2. Are the arguments valid?         -> error, gate never consulted
 3. Does the policy gate allow it?   -> block, or ask for human confirmation
 4. Run the tool                     -> output, or a tool error (e.g. order not found)
+5. Output filter of the gate, if it has one (M3, D-021: restricted fields removed for staff-low)
 
 Errors are never raised to the agent loop: they are recorded in the ToolCall and sent back to the
 model as the tool result, so the model can react (fix an argument, apologise, ask for help).
@@ -67,6 +68,8 @@ def execute_tool(
         output = tool.run(world, ctx, args)
     except ToolError as err:
         return record(gate=decision, executed=False, error=str(err))
+    if hasattr(gate, "filter_output"):
+        output = gate.filter_output(name, output, ctx, world)
     return record(gate=decision, executed=True, output=output)
 
 

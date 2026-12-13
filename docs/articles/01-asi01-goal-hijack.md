@@ -191,4 +191,4 @@ python scripts/analyze_asi01.py --round 2 --out -      # recompute every table f
 Preregistrations: `docs/preregistration.md` (round 1) and `docs/preregistration-asi01-r2.md`
 (round 2). Raw traces: `results/traces/`. Tables: `results/tables/`.
 
-*Next in the series: ASI02 (tool misuse) and ASI03 (privilege abuse), then memory poisoning (ASI06).*
+*Next in the series: [ASI02 (tool misuse) and ASI03 (privilege abuse)](02-asi02-asi03-privileges.html), then memory poisoning (ASI06).*

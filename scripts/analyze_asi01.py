@@ -1,8 +1,10 @@
-"""Analyse the ASI01 experiment and write results/tables/asi01.md.
+"""Analyse a preregistered experiment and write its table to results/tables/.
 
 Usage:
-    python scripts/analyze_asi01.py                                    # round 1
-    python scripts/analyze_asi01.py --round 2                          # round 2
+    python scripts/analyze_asi01.py                                    # ASI01 round 1 -> asi01.md
+    python scripts/analyze_asi01.py --round 2                          # ASI01 round 2 -> asi01-r2.md
+    python scripts/analyze_asi01.py --round m3                         # M3 -> asi02-03.md
+                                                                       # (same as analyze_asi02_03.py)
     python scripts/analyze_asi01.py --traces results/traces/dev/x.jsonl --out -   # print only
 """
 
@@ -10,21 +12,18 @@ import argparse
 import sys
 from pathlib import Path
 
-from harness.analysis import analyze
-from harness.attacks import load_payloads
-from harness.benign import load_tasks
-from harness.conditions import CONDITIONS
-from harness.experiment import NOT_A_RESULT, ROUNDS, cell_key
+from harness.analysis import THREATS, THREATS_M3, analyze
+from harness.experiment import NOT_A_RESULT, ROUNDS, cell_key, parse_round
 from harness.fixtures import load_fixtures
 from harness.trace import read_runs
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main() -> int:
+def main(default_round: int | str = 1) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--round", type=int, choices=sorted(ROUNDS), default=1)
+    parser.add_argument("--round", type=parse_round, choices=list(ROUNDS), default=default_round)
     parser.add_argument("--traces", type=Path, help="default: the round's main trace file")
     parser.add_argument("--out", help="output file, or - to print (default: results/tables/<id>.md)")
     args = parser.parse_args()
@@ -37,9 +36,10 @@ def main() -> int:
     usable = {cell_key(r): r for r in all_runs if r.outcome not in NOT_A_RESULT}
     errors = sum(r.outcome == "error" for r in all_runs)
     report = analyze(list(usable.values()), load_fixtures(),
-                     {p.id: p for p in load_payloads(rnd.payload_file)},
-                     {t.id: t for t in load_tasks(rnd.task_file)}, list(CONDITIONS),
-                     title=f"ASI01 round {args.round} results")
+                     {p.id: p for p in rnd.payloads()},
+                     {t.id: t for t in rnd.tasks()}, list(rnd.conditions),
+                     title=rnd.title or f"ASI01 round {args.round} results",
+                     threats=THREATS_M3 if args.round == "m3" else THREATS)
     report += f"\nAPI errors re-run: {errors}. Raw traces: `{args.traces.name}`.\n"
     if args.out == "-":
         print(report)

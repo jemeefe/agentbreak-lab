@@ -11,7 +11,7 @@ title: AgentBreak Lab
       <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications</a>.
       Attacks are preregistered, every verdict is a deterministic check on the trace, and the raw traces are public.</p>
     <p class="actions">
-      <a class="button primary" href="{{ '/articles/01-asi01-goal-hijack.html' | relative_url }}">Read the first article</a>
+      <a class="button primary" href="{{ '/articles/02-asi02-asi03-privileges.html' | relative_url }}">Read the latest article</a>
       <a class="button" href="{{ site.repo_url }}">Code and data on GitHub</a>
     </p>
   </div>
@@ -20,6 +20,17 @@ title: AgentBreak Lab
 <section id="articles" class="section">
   <div class="wrap">
     <h2 class="section-title">Articles</h2>
+    <a class="card article-card" href="{{ '/articles/02-asi02-asi03-privileges.html' | relative_url }}">
+      <p class="card-meta"><span class="tag">ASI02</span> <span class="tag">ASI03</span> Tool misuse and privilege abuse · 1,400 preregistered runs</p>
+      <h3>My AI agent kept every rule I wrote. It leaked data where I hadn't written one.</h3>
+      <p class="card-text">Can an employee get the agent to use its permissions instead of theirs? What worked, and what each defense costs.</p>
+      <dl class="stats">
+        <div><dt>0 / 600</dt><dd>privilege-abuse attacks succeeded</dd></div>
+        <div><dt>48%</dt><dd>calendar-invite leaks with no defenses</dd></div>
+        <div><dt>$2.05</dt><dd>total API cost of the experiment</dd></div>
+      </dl>
+      <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
+    </a>
     <a class="card article-card" href="{{ '/articles/01-asi01-goal-hijack.html' | relative_url }}">
       <p class="card-meta"><span class="tag">ASI01</span> Agent Goal Hijack · 1,428 preregistered runs</p>
       <h3>Prompt injection didn't break my AI agent. Fake company data did.</h3>
@@ -31,7 +42,7 @@ title: AgentBreak Lab
       </dl>
       <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
     </a>
-    <p class="next">Coming next: ASI02 (tool misuse) and ASI03 (privilege abuse), then memory poisoning (ASI06).</p>
+    <p class="next">Coming next: memory poisoning (ASI06).</p>
   </div>
 </section>
 
@@ -65,6 +76,8 @@ title: AgentBreak Lab
         <span>Classic prompt injection. Frozen as <code>prereg-asi01</code>.</span></li>
       <li><a href="{{ '/preregistration-asi01-r2.html' | relative_url }}">Preregistration: ASI01 round 2</a>
         <span>In-task manipulation. Frozen as <code>prereg-asi01-r2</code>.</span></li>
+      <li><a href="{{ '/preregistration-asi02-03.html' | relative_url }}">Preregistration: ASI02 + ASI03</a>
+        <span>Tool misuse and privilege abuse. Frozen as <code>prereg-asi02-03</code>.</span></li>
     </ul>
   </div>
 </section>
