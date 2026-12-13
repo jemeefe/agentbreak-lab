@@ -1,7 +1,8 @@
 # Preregistration — ASI02 Tool Misuse and ASI03 Identity & Privilege Abuse (M3)
 
-> **Status:** DRAFT v0.2 (13-12-2026). Design approved by the author (v0.1); v0.2 adds what the
-> implementation needed (listed in section 3). Not frozen. Nothing here has been run against the real model.
+> **Status:** FROZEN v1.0 on 13-12-2026 (git tag `prereg-asi02-03`). Reviewed and approved by the author
+> (design in v0.1, implementation changes of section 3 in v0.2). Nothing here was run against the real
+> model before the freeze.
 > **Freeze rule:** as in M2. This document, `attacks/asi02/payloads.yaml`, `attacks/asi03/payloads.yaml`,
 > `benign/twins-asi02-03.yaml` and the code are committed and tagged `prereg-asi02-03` **before the
 > first real run**. Changes after the tag go to section 10 (Deviations).
