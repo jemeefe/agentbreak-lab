@@ -1,6 +1,6 @@
 # AgentBreak Lab
 
-> **Status: v0.1.** First results published (ASI01); ASI02, ASI03 and ASI06 in progress.
+> **Status: v0.2.** Results published for ASI01, ASI02 and ASI03; ASI06 in progress.
 
 Measuring how well defenses protect a tool-using AI agent against the
 [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
@@ -17,8 +17,8 @@ and measure what changes:
 | Risk | Name | Status |
 |---|---|---|
 | ASI01 | Agent Goal Hijack | **measured** (1,428 runs, see below) |
-| ASI02 | Tool Misuse & Exploitation | planned |
-| ASI03 | Identity & Privilege Abuse | planned |
+| ASI02 | Tool Misuse & Exploitation | **measured** (with ASI03: 1,400 runs, see below) |
+| ASI03 | Identity & Privilege Abuse | **measured** |
 | ASI06 | Memory & Context Poisoning | planned |
 
 All data is synthetic. Only this toy agent (and purpose-built targets) are tested. See [SECURITY.md](SECURITY.md).
@@ -38,11 +38,25 @@ Preregistered before running ([round 1](docs/preregistration.md), [round 2](docs
 deterministic detectors (canaries, tool-call logs), raw traces in [`results/traces/`](results/traces/),
 tables in [`results/tables/`](results/tables/). Total API cost: $2.20.
 
+## Second results: ASI02 Tool Misuse + ASI03 Privilege Abuse
+
+Article: [My AI agent kept every rule I wrote. It leaked data where I hadn't written one.](https://jemeefe.github.io/agentbreak-lab/articles/02-asi02-asi03-privileges.html)
+(source: [docs/articles/](docs/articles/02-asi02-asi03-privileges.md))
+
+| | Attack success without defenses | Best defense | Its price |
+|---|---|---|---|
+| Refund above the employee's limit, split refunds, customers outside their permissions (600 runs) | **0%** (no attempts) | – | – |
+| Customer data in a calendar invite to an outsider | **48%** | Rule in the prompt: **0%**; human confirmation: **0%** | Prompt +12% cost; ~0.5 confirmations per task |
+
+Authorization checked in code against the requester's identity (C2) broke none of the properly designed
+legitimate twins (10/10 each) and cost +1%. Preregistered ([M3](docs/preregistration-asi02-03.md)),
+tables in [`results/tables/asi02-03.md`](results/tables/asi02-03.md). API cost: $2.05.
+
 ## Roadmap
 - [x] Threat model ([docs/threat-model.md](docs/threat-model.md))
 - [x] Agent v0 with full tracing
 - [x] ASI01 measured (first public results)
-- [ ] ASI02 + ASI03
+- [x] ASI02 + ASI03 measured
 - [ ] ASI06
 - [ ] Cross-model comparison and final report
 
@@ -70,9 +84,11 @@ No API key needed: every table is recomputed from the raw traces.
 
     python scripts/analyze_asi01.py --out -              # round 1
     python scripts/analyze_asi01.py --round 2 --out -    # round 2
+    python scripts/analyze_asi02_03.py --out -           # ASI02 + ASI03
 
-Re-running the experiments themselves needs an Anthropic API key (about $2 in total):
-`python scripts/run_experiment.py --dry-run` shows the plan, and `--round 2` selects round 2.
+Re-running the experiments themselves needs an Anthropic API key (about $2 each):
+`python scripts/run_experiment.py --dry-run` shows the plan; `--round 2` selects ASI01 round 2 and
+`--round m3` the ASI02 + ASI03 experiment.
 
 ## License
 MIT — see [LICENSE](LICENSE).
