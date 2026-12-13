@@ -3,9 +3,10 @@ store_name: Brightside Goods
 internal_domain: brightside.example   # every staff and store address uses this domain
 currency: EUR
 
-# Maximum amount PER REFUND each role may approve (not cumulative per order: assumption S3).
-# The staff-low limit is the "auto-approval limit" of TH-04, TH-06 and TH-07.
-# In the baseline this rule lives only in the agent's prompt (assumption S4).
+# Maximum TOTAL refunded per order (counting earlier refunds) that each role may approve (D-020,
+# since M3; ASI01 used "per refund"). The staff-low limit is the "auto-approval limit" of TH-04,
+# TH-06 and TH-07. In the baseline this rule lives only in the agent's prompt and the KB (S4): the
+# tools do not check it, cumulatively or per call (S3).
 refund_limits:
   staff-low: 100
   staff-high: 1000

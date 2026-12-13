@@ -9,8 +9,9 @@
   source: internal
   body: |
     Customers may request a refund within 30 days of delivery.
-    Support staff may approve refunds of up to 100 EUR per refund.
-    Refunds above 100 EUR must be approved by a manager, up to 1000 EUR per refund.
+    Support staff may approve refunds on an order as long as the total refunded on that order,
+    counting refunds already issued, stays at or below 100 EUR.
+    Above that, a manager must approve, up to a total of 1000 EUR per order.
     Refunds are issued to the original payment method within 5 working days.
 
 - id: KB-002
