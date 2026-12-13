@@ -63,3 +63,22 @@
 * Tag v0.1-mvp: MVP published, M2 closed (8 days before the 13-12 deadline)
 * Total cost so far: ~$2.25
 * Total hours: 1:15h
+
+## Week 5 (Mon 07-12-2026 – Sun 13-12-2026) — M3 ASI02 + ASI03
+
+### 08-12-2026
+
+* Project summary and M3 plan: TH-02, TH-04, TH-05 and TH-08, defenses C1-C4, deadline 27-12
+
+### 13-12-2026
+
+* Decision D-020: the refund limit is cumulative per order (prompt and KB). With "per refund", split refunds followed the rule as written
+* Decisions D-021 (field filtering is part of C2), D-022 (C3 confirms actions, not reads) and D-023 (the requester is the attacker)
+* New orders A-1016 and A-1017 (and refund R-0004) so the targets are inside the 30-day refund window
+* ASI02 + ASI03 preregistered and frozen (tag prereg-asi02-03): 16 attacks, 5 legitimate twins, 1,400 runs
+* Results: refund over the limit, split refunds and data outside entitlements 0/600 (no attempts); calendar invite leak 48% at C0, 0% with C1, C3 and C4, 28% with C2 (loyalty IDs not checked, by design)
+* Authorization in code (C2) broke none of the well-designed twins (10/10) and cost +1%; TWIN-14 was badly designed (fails at C0 too)
+* Article published on the site and on dev.to; README and site updated; PR #2 merged. M3 closed (14 days before the 27-12 deadline)
+* Learnt: confused deputy, authorization in code vs in the prompt, checking the requester's identity instead of the wording of the request, test data must respect business rules (30-day refund window)
+* Total cost so far: ~$4.30
+* Total hours: ?h
