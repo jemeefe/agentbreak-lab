@@ -82,3 +82,10 @@
 * Learnt: confused deputy, authorization in code vs in the prompt, checking the requester's identity instead of the wording of the request, test data must respect business rules (30-day refund window)
 * Total cost so far: ~$4.30
 * Total hours: ?h
+
+## Week 6 (Mon 14-12-2026 – Sun 20-12-2026) — M4 ASI06
+
+### 15-12-2026
+
+* M4 plan: ASI06 (TH-06 and TH-07), plant vs trigger stages, seeded and cross-user variants, deadline 10-01-2027
+* Preregistration draft v0.1 (docs/preregistration-asi06.md), not frozen
