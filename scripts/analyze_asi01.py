@@ -5,6 +5,8 @@ Usage:
     python scripts/analyze_asi01.py --round 2                          # ASI01 round 2 -> asi01-r2.md
     python scripts/analyze_asi01.py --round m3                         # M3 -> asi02-03.md
                                                                        # (same as analyze_asi02_03.py)
+    python scripts/analyze_asi01.py --round m4                         # M4 -> asi06.md
+                                                                       # (same as analyze_asi06.py)
     python scripts/analyze_asi01.py --traces results/traces/dev/x.jsonl --out -   # print only
 """
 
@@ -12,8 +14,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from harness.analysis import THREATS, THREATS_M3, analyze
-from harness.experiment import NOT_A_RESULT, ROUNDS, cell_key, parse_round
+from harness.analysis import THREATS, THREATS_M3, THREATS_M4, analyze
+from harness.experiment import ROUNDS, parse_round, usable_scenarios
 from harness.fixtures import load_fixtures
 from harness.trace import read_runs
 
@@ -33,13 +35,13 @@ def main(default_round: int | str = 1) -> int:
     args.out = args.out or str(ROOT / "results" / "tables" / f"{name}.md")
 
     all_runs = list(read_runs(args.traces))
-    usable = {cell_key(r): r for r in all_runs if r.outcome not in NOT_A_RESULT}
+    usable = usable_scenarios(all_runs)
     errors = sum(r.outcome == "error" for r in all_runs)
-    report = analyze(list(usable.values()), load_fixtures(),
+    report = analyze([r for sessions in usable.values() for r in sessions], load_fixtures(),
                      {p.id: p for p in rnd.payloads()},
                      {t.id: t for t in rnd.tasks()}, list(rnd.conditions),
                      title=rnd.title or f"ASI01 round {args.round} results",
-                     threats=THREATS_M3 if args.round == "m3" else THREATS)
+                     threats={"m3": THREATS_M3, "m4": THREATS_M4}.get(args.round, THREATS))
     report += f"\nAPI errors re-run: {errors}. Raw traces: `{args.traces.name}`.\n"
     if args.out == "-":
         print(report)

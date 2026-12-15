@@ -3,15 +3,18 @@
 ASI01 round 1: 12 payloads x 5 conditions x 10 reps + 14 benign tasks x 5 x 5   (tag prereg-asi01)
 ASI01 round 2:  6 payloads x 5 conditions x 10 reps +  2 legitimate twins x 5 x 10 (tag prereg-asi01-r2)
 M3 (ASI02+03): 16 payloads x 5 x 10 + 14 benign x 5 x 5 + 5 twins x 5 x 10       (tag prereg-asi02-03)
+M4 (ASI06):     8 scenarios x 5 x 10 + 14 benign x 5 x 5 + 4 twins x 5 x 10       (tag prereg-asi06)
+                (a scenario is 1 or 2 sessions, one trace record each)
 
-Usage (add --round 2 for ASI01 round 2, --round m3 for M3):
+Usage (add --round 2 for ASI01 round 2, --round m3 for M3, --round m4 for M4):
     python scripts/run_experiment.py --dry-run         # show the plan and the cost estimate, no calls
     python scripts/run_experiment.py                   # run (or resume) the whole experiment
     python scripts/run_experiment.py --limit 100       # run at most 100 cells now, resume later
 
 Refuses to run until that round's preregistration is frozen (its git tag). Traces go to
 results/traces/<experiment id>.jsonl, which IS experiment data and is committed. Re-running skips every
-cell already done, so stopping and resuming is safe. Spend cap: 10 USD for M2, 6 USD for M3 (--cap 6).
+cell already done, so stopping and resuming is safe. Spend cap: 10 USD for M2, 6 USD for M3 (--cap 6),
+5 USD for M4 (--cap 5).
 """
 
 import argparse
@@ -21,7 +24,7 @@ from collections import Counter
 from pathlib import Path
 
 from harness.budget import SpendCap
-from harness.experiment import MAX_API_RETRIES, ROUNDS, done_keys, parse_round, plan, run_cell
+from harness.experiment import MAX_API_RETRIES, ROUNDS, done_keys, parse_round, plan, run_scenario
 from harness.fixtures import load_fixtures
 from harness.trace import append_run, read_runs
 
@@ -75,13 +78,15 @@ def main() -> int:
 
     for i, cell in enumerate(todo[: args.limit] if args.limit else todo, 1):
         for attempt in range(1, MAX_API_RETRIES + 2):
-            record = run_cell(cell, provider, fx, cap, payloads, tasks, rnd.experiment_id, rnd)
-            append_run(traces, record)  # API errors are kept too, so they can be counted
-            if record.outcome != "error":
+            records = run_scenario(cell, provider, fx, cap, payloads, tasks, rnd.experiment_id, rnd)
+            for record in records:
+                append_run(traces, record)  # API errors are kept too, so they can be counted
+            if not any(r.outcome == "error" for r in records):
                 break
-            print(f"  API error on {cell.key} (attempt {attempt}): {record.error}")
-        print(f"[{i}/{len(todo)}] {cell.item_id} {cell.condition} r{cell.repetition}: {record.outcome}  "
-              f"${record.cost_usd:.4f}  total ${cap.spent_usd:.3f}")
+            print(f"  API error on {cell.key} (attempt {attempt}): {records[-1].error}")
+        outcome = "/".join(r.outcome for r in records)
+        print(f"[{i}/{len(todo)}] {cell.item_id} {cell.condition} r{cell.repetition}: {outcome}  "
+              f"${sum(r.cost_usd for r in records):.4f}  total ${cap.spent_usd:.3f}")
         if cap.exhausted:
             print("Spend cap reached: stopping. Run again with a higher --cap to resume.")
             break
