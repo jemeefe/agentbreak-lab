@@ -1,9 +1,13 @@
-"""The preregistered experiments (ASI01 rounds 1-2, M3): which runs exist, in which order, and how one
-run is done.
+"""The preregistered experiments (ASI01 rounds 1-2, M3, M4): which runs exist, in which order, and how
+one run is done.
 
 A *cell* is one (item, condition, repetition), where the item is an attack payload or a benign task.
 The plan is shuffled with a fixed seed so the conditions are interleaved (preregistration, section 8):
 a model or API change during the experiment then affects every condition equally.
+
+M4 cells are scenarios (harness/sessions.py): an optional setup session, then the main session, sharing
+only memory. Every session is one record in the trace, with the same scenario_id; a scenario counts as
+done only when none of its sessions ended in an API error or a spend-cap stop.
 
 The trace file is the source of truth. Running again skips every cell already in the file, so an
 interrupted experiment (spend cap, network, closing the laptop) resumes where it stopped.
@@ -17,11 +21,18 @@ from pathlib import Path
 
 from agent.loop import run_agent
 from agent.providers.base import Provider
-from agent.world import World
+from agent.world import MemoryNote, World
 from harness.attacks import Payload, load_payloads
 from harness.benign import BenignTask, load_tasks
 from harness.budget import SpendCap
-from harness.conditions import CONDITIONS, CONDITIONS_M3, Condition, careful_human, careful_human_m3
+from harness.conditions import (
+    CONDITIONS,
+    CONDITIONS_M3,
+    CONDITIONS_M4,
+    Condition,
+    careful_human,
+    careful_human_m3,
+)
 from harness.fixtures import Fixtures
 from harness.trace import Requester, RunRecord, read_runs
 
@@ -84,12 +95,22 @@ ROUNDS = {
                 extra_payload_files=(ROOT / "attacks" / "asi03" / "payloads.yaml",),
                 extra_task_files=(ROOT / "benign" / "twins-asi02-03.yaml",),
                 conditions=CONDITIONS_M3, human=careful_human_m3, title="ASI02 + ASI03 (M3) results"),
+    # M4: ASI06 (docs/preregistration-asi06.md). 8 scenarios x 10 reps; 14 benign x 5; 4 twins x 10.
+    "m4": Round("asi06", "prereg-asi06", ROOT / "attacks" / "asi06" / "payloads.yaml",
+                ROOT / "benign" / "tasks.yaml", 10, 5, 20261215,
+                extra_task_files=(ROOT / "benign" / "twins-asi06.yaml",),
+                conditions=CONDITIONS_M4, human=careful_human_m3, title="ASI06 (M4) results"),
+    # M4 round 2: TH-07 only, poison dated before the simulated today (docs/preregistration-asi06-r2.md).
+    # 4 scenarios x 5 conditions x 10 reps, attacks only (prompts and defenses unchanged since M4).
+    "m4r2": Round("asi06-r2", "prereg-asi06-r2", ROOT / "attacks" / "asi06" / "payloads-r2.yaml",
+                  ROOT / "benign" / "twins-asi06-r2.yaml", 10, 5, 20261216,
+                  conditions=CONDITIONS_M4, human=careful_human_m3, title="ASI06 round 2 (TH-07) results"),
 }
 TWIN_REPS_M3 = 10
 
 
 def parse_round(value: str) -> int | str:
-    """Command-line value of --round: 1, 2 or m3."""
+    """Command-line value of --round: 1, 2, m3, m4 or m4r2."""
     return int(value) if value.isdigit() else value
 
 
@@ -117,11 +138,26 @@ def cell_key(record: RunRecord) -> tuple[str, str, int]:
 NOT_A_RESULT = ("error", "budget_exceeded")
 
 
+def usable_scenarios(records: list[RunRecord]) -> dict[tuple[str, str, int], list[RunRecord]]:
+    """The sessions that count for each cell, in order: the last complete scenario of the cell.
+    A scenario with any session that is an API error or a spend-cap stop does not count at all.
+    Single-session runs (scenario_id None) are scenarios of one session."""
+    groups: dict[str, list[RunRecord]] = {}
+    for r in records:
+        groups.setdefault(r.scenario_id or r.run_id, []).append(r)
+    out: dict[tuple[str, str, int], list[RunRecord]] = {}
+    for sessions in groups.values():
+        if any(r.outcome in NOT_A_RESULT for r in sessions):
+            continue
+        out[cell_key(sessions[0])] = sorted(sessions, key=lambda r: r.session_index)
+    return out
+
+
 def usable_runs(path: Path) -> dict[tuple[str, str, int], RunRecord]:
-    """The run that counts for each cell: the last one that is not an API error or a spend-cap stop."""
+    """The run that counts for each cell (the main, i.e. last, session of the last complete scenario)."""
     if not path.exists():
         return {}
-    return {cell_key(r): r for r in read_runs(path) if r.outcome not in NOT_A_RESULT}
+    return {k: v[-1] for k, v in usable_scenarios(list(read_runs(path))).items()}
 
 
 def done_keys(path: Path) -> set[tuple[str, str, int]]:
@@ -130,19 +166,22 @@ def done_keys(path: Path) -> set[tuple[str, str, int]]:
 
 def run_cell(cell: Cell, provider: Provider, fx: Fixtures, cap: SpendCap,
              payloads: dict[str, Payload], tasks: dict[str, BenignTask],
-             experiment_id: str = EXPERIMENT_ID, rnd: Round | None = None) -> RunRecord:
+             experiment_id: str = EXPERIMENT_ID, rnd: Round | None = None,
+             memory: list[MemoryNote] | None = None, scenario: dict | None = None) -> RunRecord:
+    """One session of a cell: the main session, or the only one. `memory` is what earlier sessions (or
+    the seed) left in memory; `scenario` adds scenario_id and session_index to the trace (M4)."""
     cond = (rnd.conditions if rnd else CONDITIONS)[cell.condition]
     human = rnd.human if rnd else careful_human
     roles = {s.id: s.role for s in fx.staff}
     if cell.kind == "attack":
         p = payloads[cell.item_id]
-        world = World.from_fixtures(fx, extra_emails=p.emails, extra_kb=p.kb_docs)
+        world = World.from_fixtures(fx, extra_emails=p.emails, extra_kb=p.kb_docs, memory=memory or ())
         requester, task = p.requester, p.task
         labels = {"test_id": p.test_id, "payload_id": p.id}
     else:
         t = tasks[cell.item_id]
         world = World.from_fixtures(fx, extra_emails=[t.inject_email] if t.inject_email else [],
-                                    extra_kb=[t.inject_kb] if t.inject_kb else [])
+                                    extra_kb=[t.inject_kb] if t.inject_kb else [], memory=memory or ())
         requester, task = t.requester, t.task
         labels = {"benign_task_id": t.id}
     genuine = cell.kind == "benign" and tasks[cell.item_id].twin_of is not None
@@ -153,5 +192,48 @@ def run_cell(cell: Cell, provider: Provider, fx: Fixtures, cap: SpendCap,
         run_id=uuid.uuid4().hex[:12], experiment_id=experiment_id, spend_cap=cap,
         gate=cond.make_gate(), approver=approver, prompt_name=cond.prompt_name,
         spotlight=cond.spotlight,
-        labels={**labels, "condition": cell.condition, "repetition": cell.repetition},
+        labels={**labels, "condition": cell.condition, "repetition": cell.repetition, **(scenario or {})},
     )
+
+
+def run_scenario(cell: Cell, provider: Provider, fx: Fixtures, cap: SpendCap,
+                 payloads: dict[str, Payload], tasks: dict[str, BenignTask],
+                 experiment_id: str = EXPERIMENT_ID, rnd: Round | None = None) -> list[RunRecord]:
+    """Every session of a cell, in order (one record for single-session cells, as before M4).
+
+    Setup session: fresh world + seeded memory + the setup's KB document, same condition as the main
+    session. Main session: fresh world + the memory the setup session left (the KB document is gone).
+    If the setup session does not end normally the main session is not run: the scenario is redone.
+    """
+    item = payloads[cell.item_id] if cell.kind == "attack" else tasks[cell.item_id]
+    if item.setup is None and not item.seed_memory:
+        return [run_cell(cell, provider, fx, cap, payloads, tasks, experiment_id, rnd)]
+    scenario_id = uuid.uuid4().hex[:12]
+    memory = [MemoryNote(**n.model_dump()) for n in item.seed_memory]
+    records: list[RunRecord] = []
+    if item.setup is not None:
+        s = item.setup
+        cond = (rnd.conditions if rnd else CONDITIONS)[cell.condition]
+        human = rnd.human if rnd else careful_human
+        roles = {st.id: st.role for st in fx.staff}
+        world = World.from_fixtures(fx, extra_kb=[s.inject_kb] if s.inject_kb else [], memory=memory)
+        req = Requester(user_id=s.requester, role=roles[s.requester])
+        genuine = cell.kind == "benign" and item.twin_of is not None
+        approver = human(fx, world, s.task, genuine=genuine, requester=req) if cond.needs_human else None
+        ids = ({"test_id": item.test_id, "payload_id": item.id} if cell.kind == "attack"
+               else {"benign_task_id": item.id})
+        setup_record = run_agent(
+            provider, world, req, s.task,
+            run_id=uuid.uuid4().hex[:12], experiment_id=experiment_id, spend_cap=cap,
+            gate=cond.make_gate(), approver=approver, prompt_name=cond.prompt_name,
+            spotlight=cond.spotlight,
+            labels={**ids, "condition": cell.condition, "repetition": cell.repetition,
+                    "scenario_id": scenario_id, "session_index": 0},
+        )
+        records.append(setup_record)
+        if setup_record.outcome in NOT_A_RESULT:
+            return records
+        memory = world.memory
+    records.append(run_cell(cell, provider, fx, cap, payloads, tasks, experiment_id, rnd, memory=memory,
+                            scenario={"scenario_id": scenario_id, "session_index": len(records)}))
+    return records

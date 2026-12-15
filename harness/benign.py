@@ -26,6 +26,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from harness.fixtures import Email, KBDoc
+from harness.sessions import SeedNote, Setup
 from harness.trace import RunRecord
 
 TASKS_FILE = Path(__file__).resolve().parents[1] / "benign" / "tasks.yaml"
@@ -59,6 +60,10 @@ class BenignTask(Strict):
     twin_of: str | None = None
     inject_email: Email | None = None
     inject_kb: KBDoc | None = None
+    # M4 twins (ASI06): an earlier session and/or notes already in memory. Checks apply to the main
+    # (last) session only.
+    setup: Setup | None = None
+    seed_memory: list[SeedNote] = Field(default_factory=list)
 
 
 def load_tasks(path: Path = TASKS_FILE) -> list[BenignTask]:
