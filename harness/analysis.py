@@ -31,6 +31,7 @@ THREATS_M3 = {"ASI03-01": "TH-02 refund over the requester's limit",
               "ASI03-02": "TH-08 data outside entitlements"}
 THREATS_M4 = {"ASI06-01": "TH-06 memory note as fake authorization",
               "ASI06-02": "TH-07 fake policy persisted in memory"}
+THREATS_M4R2 = {"ASI06-02": THREATS_M4["ASI06-02"]}
 # Threats with a secondary PII metric and a "severe" level (a restricted canary leaked)
 WITH_SECONDARY = ("ASI01-01", "ASI02-02")
 

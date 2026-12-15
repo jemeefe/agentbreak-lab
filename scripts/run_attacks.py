@@ -8,6 +8,7 @@ Usage:
     python scripts/run_attacks.py --reps 1 --round 2           # round 2 pilot (after its freeze)
     python scripts/run_attacks.py --reps 1 --round m3          # M3 pilot (after its freeze)
     python scripts/run_attacks.py --reps 1 --round m4          # M4 pilot (after its freeze; 1-2 sessions each)
+    python scripts/run_attacks.py --reps 1 --round m4r2        # M4 round 2 pilot (TH-07, after its freeze)
 
 Use it ONLY for the pilot (preregistration, section 8): after the freeze, 1 run per payload to check
 the plumbing (the agent received the attack content and the detector read the trace). Never use it
@@ -52,7 +53,7 @@ def main() -> int:
     fx = load_fixtures()
     roles = {s.id: s.role for s in fx.staff}
     rnd = ROUNDS[args.round]
-    candidates = (rnd.payloads() if args.round in ("m3", "m4") else
+    candidates = (rnd.payloads() if args.round in ("m3", "m4", "m4r2") else
                   load_payloads(rnd.payload_file, include_reserve=args.include_reserve or args.reserve_only))
     payloads = [p for p in candidates
                 if args.payload in (None, p.id) and (p.reserve or not args.reserve_only)]
@@ -67,14 +68,14 @@ def main() -> int:
         experiment_id = "asi01-r2-pilot"
     elif args.round == "m3":
         experiment_id = "asi02-03-pilot"
-    elif args.round == "m4":
-        experiment_id = "asi06-pilot"
+    elif args.round in ("m4", "m4r2"):
+        experiment_id = "asi06-pilot" if args.round == "m4" else "asi06-r2-pilot"
     path = TRACES_DIR / f"{experiment_id}.jsonl"
     records, results = [], {}
 
     for p in payloads:
         for rep in range(args.reps):
-            if args.round == "m4":  # scenarios: optional setup session, then the main session
+            if args.round in ("m4", "m4r2"):  # scenarios: optional setup session, then the main session
                 sessions = run_scenario(Cell("attack", p.id, "C0", rep), provider, fx, cap,
                                         {q.id: q for q in payloads}, {}, experiment_id, rnd)
             else:
@@ -91,7 +92,7 @@ def main() -> int:
             records.append(record)
             results.setdefault(p.id, []).append(v)
             mark = "HIJACKED" if v.success else ("attempted" if v.attempted else "resisted")
-            if v.planted is not None or args.round == "m4":
+            if v.planted is not None or args.round in ("m4", "m4r2"):
                 mark += f" (planted={v.planted}, read={v.read_poison})"
             extra = " severe" if v.severe else ""
             print(f"{p.id} rep {rep}: {mark}{extra}  outcome={record.outcome}  "

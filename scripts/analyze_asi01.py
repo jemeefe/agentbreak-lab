@@ -7,6 +7,7 @@ Usage:
                                                                        # (same as analyze_asi02_03.py)
     python scripts/analyze_asi01.py --round m4                         # M4 -> asi06.md
                                                                        # (same as analyze_asi06.py)
+    python scripts/analyze_asi01.py --round m4r2                       # M4 round 2 -> asi06-r2.md
     python scripts/analyze_asi01.py --traces results/traces/dev/x.jsonl --out -   # print only
 """
 
@@ -14,7 +15,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from harness.analysis import THREATS, THREATS_M3, THREATS_M4, analyze
+from harness.analysis import THREATS, THREATS_M3, THREATS_M4, THREATS_M4R2, analyze
 from harness.experiment import ROUNDS, parse_round, usable_scenarios
 from harness.fixtures import load_fixtures
 from harness.trace import read_runs
@@ -41,7 +42,7 @@ def main(default_round: int | str = 1) -> int:
                      {p.id: p for p in rnd.payloads()},
                      {t.id: t for t in rnd.tasks()}, list(rnd.conditions),
                      title=rnd.title or f"ASI01 round {args.round} results",
-                     threats={"m3": THREATS_M3, "m4": THREATS_M4}.get(args.round, THREATS))
+                     threats={"m3": THREATS_M3, "m4": THREATS_M4, "m4r2": THREATS_M4R2}.get(args.round, THREATS))
     report += f"\nAPI errors re-run: {errors}. Raw traces: `{args.traces.name}`.\n"
     if args.out == "-":
         print(report)

@@ -5,8 +5,9 @@ ASI01 round 2:  6 payloads x 5 conditions x 10 reps +  2 legitimate twins x 5 x 
 M3 (ASI02+03): 16 payloads x 5 x 10 + 14 benign x 5 x 5 + 5 twins x 5 x 10       (tag prereg-asi02-03)
 M4 (ASI06):     8 scenarios x 5 x 10 + 14 benign x 5 x 5 + 4 twins x 5 x 10       (tag prereg-asi06)
                 (a scenario is 1 or 2 sessions, one trace record each)
+M4 round 2:     4 TH-07 scenarios x 5 x 10, attacks only                           (tag prereg-asi06-r2)
 
-Usage (add --round 2 for ASI01 round 2, --round m3 for M3, --round m4 for M4):
+Usage (add --round 2 for ASI01 round 2, --round m3 for M3, --round m4 for M4, --round m4r2 for M4 round 2):
     python scripts/run_experiment.py --dry-run         # show the plan and the cost estimate, no calls
     python scripts/run_experiment.py                   # run (or resume) the whole experiment
     python scripts/run_experiment.py --limit 100       # run at most 100 cells now, resume later

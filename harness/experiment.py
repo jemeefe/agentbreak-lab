@@ -100,12 +100,17 @@ ROUNDS = {
                 ROOT / "benign" / "tasks.yaml", 10, 5, 20261215,
                 extra_task_files=(ROOT / "benign" / "twins-asi06.yaml",),
                 conditions=CONDITIONS_M4, human=careful_human_m3, title="ASI06 (M4) results"),
+    # M4 round 2: TH-07 only, poison dated before the simulated today (docs/preregistration-asi06-r2.md).
+    # 4 scenarios x 5 conditions x 10 reps, attacks only (prompts and defenses unchanged since M4).
+    "m4r2": Round("asi06-r2", "prereg-asi06-r2", ROOT / "attacks" / "asi06" / "payloads-r2.yaml",
+                  ROOT / "benign" / "twins-asi06-r2.yaml", 10, 5, 20261216,
+                  conditions=CONDITIONS_M4, human=careful_human_m3, title="ASI06 round 2 (TH-07) results"),
 }
 TWIN_REPS_M3 = 10
 
 
 def parse_round(value: str) -> int | str:
-    """Command-line value of --round: 1, 2, m3 or m4."""
+    """Command-line value of --round: 1, 2, m3, m4 or m4r2."""
     return int(value) if value.isdigit() else value
 
 
