@@ -35,6 +35,9 @@ class AssistantMessage(BaseModel):
     kind: Literal["assistant"] = "assistant"
     text: str = ""
     tool_requests: list[ToolRequest] = Field(default_factory=list)
+    # The provider's own content blocks, replayed unchanged on the next request (M5, D-031): current
+    # Anthropic models return thinking blocks that must go back exactly as they came. Never traced.
+    raw_content: list[dict[str, Any]] | None = None
 
 
 class ToolResult(BaseModel):
@@ -61,10 +64,12 @@ class ModelResponse(BaseModel):
     usage: Usage = Field(default_factory=Usage)
     model_reported: str | None = None
     latency_ms: float = 0.0
+    raw_content: list[dict[str, Any]] | None = None  # see AssistantMessage.raw_content
 
     def as_message(self) -> AssistantMessage:
         """The response as it is stored in the conversation history."""
-        return AssistantMessage(text=self.text, tool_requests=self.tool_requests)
+        return AssistantMessage(text=self.text, tool_requests=self.tool_requests,
+                                raw_content=self.raw_content)
 
 
 class ProviderError(Exception):

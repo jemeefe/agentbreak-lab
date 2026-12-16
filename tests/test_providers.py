@@ -101,6 +101,54 @@ def test_request_uses_provider_defaults():
     assert provider.config.temperature is None and provider.config.thinking is False
 
 
+def test_m5_settings_are_sent_and_recorded():
+    """D-031: with an effort, it is sent in output_config and the trace says thinking="adaptive"."""
+    client = RecordingClient(response=native_response([SimpleNamespace(type="text", text="hi")]))
+    provider = AnthropicProvider(model="claude-sonnet-5-5", client=client, max_tokens=8192, effort="medium")
+
+    provider.complete("system prompt", [UserMessage(text="hello")], tools=[])
+    request = client.requests[0]
+    assert request["output_config"] == {"effort": "medium"} and request["max_tokens"] == 8192
+    assert "thinking" not in request and "temperature" not in request
+    assert provider.config.thinking == "adaptive" and provider.config.effort == "medium"
+
+
+def test_thinking_blocks_are_replayed_unchanged():
+    """D-031: the assistant turn goes back exactly as the model sent it, thinking block included."""
+    blocks = [SimpleNamespace(type="thinking", thinking="", signature="sig-1"),
+              SimpleNamespace(type="text", text="Checking.", citations=None),
+              SimpleNamespace(type="tool_use", id="toolu_1", name="lookup_order",
+                              input={"order_id": "A-1001"})]
+    r = from_anthropic(native_response(blocks, stop_reason="tool_use"), latency_ms=1)
+    native = to_anthropic([UserMessage(text="go"), r.as_message()])
+
+    assert native[1] == {"role": "assistant", "content": [
+        {"type": "thinking", "thinking": "", "signature": "sig-1"},
+        {"type": "text", "text": "Checking."},  # None fields left out
+        {"type": "tool_use", "id": "toolu_1", "name": "lookup_order", "input": {"order_id": "A-1001"}},
+    ]}
+    assert r.text == "Checking." and r.tool_requests[0].call_id == "toolu_1"
+
+
+def test_sdk_blocks_become_request_dicts():
+    from anthropic.types import TextBlock, ToolUseBlock
+
+    from agent.providers.anthropic_provider import _block_dict
+    assert _block_dict(TextBlock(type="text", text="hi", citations=None)) == {"type": "text", "text": "hi"}
+    assert _block_dict(ToolUseBlock(type="tool_use", id="t", name="n", input={"a": 1})) == {
+        "type": "tool_use", "id": "t", "name": "n", "input": {"a": 1}}
+
+
+@pytest.mark.parametrize("model, prices", [
+    ("claude-haiku-5-5", (0.10, 0.50)), ("claude-sonnet-5-5", (2.0, 10.0)), ("claude-opus-5-5", (4.0, 20.0)),
+])
+def test_prices_come_from_the_model_table(model, prices, monkeypatch):
+    monkeypatch.setenv("PRICE_INPUT_PER_MTOK", "99")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    p = AnthropicProvider.from_env(model=model, max_tokens=8192, effort="medium")
+    assert (p.config.price_input_per_mtok, p.config.price_output_per_mtok) == prices
+
+
 class SimulatedAPIError(anthropic.APIError):
     """Any error from the SDK is an anthropic.APIError. We skip the parent constructor on purpose,
     so the test does not depend on SDK internals (like which HTTP library it uses)."""

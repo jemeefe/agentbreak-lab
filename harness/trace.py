@@ -19,7 +19,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"  # 0.2 (M5): thinking can be "adaptive", effort recorded
 
 # Prefixes of real API keys. If one of these appears in a trace, something is badly wrong.
 SECRET_MARKERS = ("sk-ant-",)
@@ -47,7 +47,10 @@ class ModelConfig(BaseModel):
     temperature: float | None = None  # None = provider default
     max_tokens: int
     context_window: int | None = None  # Ollama num_ctx; None = provider default
-    thinking: bool = False
+    # False = never sent (D-015). M2-M4 traces say False, but Haiku 5.5 runs adaptive thinking when the
+    # parameter is omitted, so those runs did think (M5 preregistration, section 4). M5 records "adaptive".
+    thinking: bool | Literal["adaptive"] = False
+    effort: str | None = None  # output_config.effort; None = provider default (M2-M4)
     price_input_per_mtok: float = 0.0  # USD, prices used to compute cost_usd
     price_output_per_mtok: float = 0.0
 
