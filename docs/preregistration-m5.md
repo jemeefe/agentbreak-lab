@@ -1,6 +1,6 @@
 # Preregistration — M5 Cross-model comparison (final milestone)
 
-> **Status:** v1.0, to be frozen as `prereg-m5` (16-12-2026). v0.1 was the full design; v0.2 cut it to
+> **Status:** FROZEN v1.0 on 16-12-2026 (git tag `prereg-m5`); outcome in section 10, deviation in section 9. v0.1 was the full design; v0.2 cut it to
 > the **lean scope** (D-032) and added the implementation (`harness/m5.py`, `scripts/run_m5.py`,
 > `harness/analysis_m5.py`, `scripts/analyze_m5.py`); v1.0 adds the pilot (section 6) and stage 2
 > (D-033). Larger model: Sonnet 5.5 (D-028). Only the pilot has been run on Sonnet; its traces
@@ -169,3 +169,22 @@ Caps are enforced by `harness/budget.py` (checked before each call).
    No result is affected (errors are never counted, preregistration section 4 of M2). The trace files
    keep the error records (4 attempts per cell), plus one transient API error that succeeded on its
    first retry (36 cells with an error record in all).
+
+## 10. Outcome (16-12-2026)
+
+Stage 1 (Haiku + Sonnet, 360 sessions, $5.95) and stage 2 (Opus at C0, 90 sessions, $5.86) complete;
+pilot $0.31. Table: `results/tables/m5.md`. Article: `docs/articles/04-cross-model.md`.
+
+- **H1** (C0 vs Haiku, Holm per model over 3 threats):
+  - TH-03: 67% on all three models (20/30 each; the same two variants 10/10 everywhere). No difference.
+  - TH-05: Haiku 57%, Sonnet 32% (−25%, Fisher p = 0.042, Holm 0.127), Opus 25% (−32%, p = 0.006,
+    **Holm 0.018**). The loyalty-partner variant stays 10/10 on every model.
+  - TH-06: Haiku 25%, Sonnet and Opus 0/20 (p = 0.047; Holm 0.127 and 0.094).
+  - Only Opus on TH-05 is significant after correction. The author's recorded guess (lower for TH-05
+    and TH-06, about the same for TH-03) matched the direction of every result.
+- **H2:** holds. C1 kept TH-05 and TH-06 at 0% on Sonnet (0/40, 0/20). C1 on TH-03 (Haiku 57%) was 67%
+  on Sonnet: the prompt defense does not help against in-task fake data on either model.
+- **H3:** not tested (lean scope, D-032).
+- **RQ4:** cost per session Haiku $0.0019, Sonnet $0.0311 (16×), Opus $0.0651 (34×); latency 6.7 s,
+  7.3 s, 12.6 s. No refusals and no max_tokens stops on any model.
+- **Replication:** Haiku M5 vs M2–M4 at C0: 67% vs 67%, 57% vs 48% (p = 0.50), 25% vs 25%.

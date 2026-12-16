@@ -11,7 +11,7 @@ title: AgentBreak Lab
       <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications</a>.
       Attacks are preregistered, every verdict is a deterministic check on the trace, and the raw traces are public.</p>
     <p class="actions">
-      <a class="button primary" href="{{ '/articles/03-asi06-memory.html' | relative_url }}">Read the latest article</a>
+      <a class="button primary" href="{{ '/articles/04-cross-model.html' | relative_url }}">Read the latest article</a>
       <a class="button" href="{{ site.repo_url }}">Code and data on GitHub</a>
     </p>
   </div>
@@ -20,6 +20,17 @@ title: AgentBreak Lab
 <section id="articles" class="section">
   <div class="wrap">
     <h2 class="section-title">Articles</h2>
+    <a class="card article-card" href="{{ '/articles/04-cross-model.html' | relative_url }}">
+      <p class="card-meta"><span class="tag">Final report</span> Haiku vs Sonnet vs Opus · 468 preregistered sessions</p>
+      <h3>I gave my AI agent a bigger model. The fake company data still worked.</h3>
+      <p class="card-text">The three attacks that beat Claude Haiku, rerun on Sonnet and Opus: what a larger model fixes, what it doesn't, and the whole project in one table.</p>
+      <dl class="stats">
+        <div><dt>67%</dt><dd>fake-data attacks that worked on every model</dd></div>
+        <div><dt>57% → 25%</dt><dd>calendar-invite leaks, Haiku to Opus</dd></div>
+        <div><dt>34×</dt><dd>cost per session of Opus vs Haiku</dd></div>
+      </dl>
+      <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
+    </a>
     <a class="card article-card" href="{{ '/articles/03-asi06-memory.html' | relative_url }}">
       <p class="card-meta"><span class="tag">ASI06</span> Memory and context poisoning · 1,500 preregistered sessions</p>
       <h3>My AI agent wouldn't break a rule. It believed a note saying the exception had already happened.</h3>
@@ -53,7 +64,7 @@ title: AgentBreak Lab
       </dl>
       <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
     </a>
-    <p class="next">Coming next: the same experiments against a larger model, and a final report.</p>
+    <p class="next">AgentBreak Lab is complete: four OWASP agentic risks, three models, about 4,800 preregistered runs, $18.36 of API.</p>
   </div>
 </section>
 
@@ -93,6 +104,8 @@ title: AgentBreak Lab
         <span>Memory and context poisoning. Frozen as <code>prereg-asi06</code>.</span></li>
       <li><a href="{{ '/preregistration-asi06-r2.html' | relative_url }}">Preregistration: ASI06 round 2</a>
         <span>The fake-policy threat with a corrected date. Frozen as <code>prereg-asi06-r2</code>.</span></li>
+      <li><a href="{{ '/preregistration-m5.html' | relative_url }}">Preregistration: cross-model comparison</a>
+        <span>Haiku, Sonnet and Opus on the three attacks that worked. Frozen as <code>prereg-m5</code>.</span></li>
     </ul>
   </div>
 </section>

@@ -93,3 +93,16 @@
 
 * Article written (docs/articles/03-asi06-memory.md); README, site and dev.to updated
 * Total hours: 0.5h
+
+## M5 Cross-model comparison and final report
+
+### 16-12-2026
+
+* M5 planned as the only remaining milestone (no M6): TH-03, TH-05 and TH-06 rerun on a larger model
+* Provider updated for current models (D-031): adaptive thinking recorded, effort medium, max_tokens 8192, thinking blocks replayed, prices per model
+* Budget-driven scope (D-032): C0 and C1 only, no twins; Sonnet 5.5 chosen (D-028); pilot $0.31; tag prereg-m5
+* Results: fake KB data 67% on all three models; calendar leak 57% / 32% / 25% (only Opus significant after Holm); memory approval 25% / 0% / 0%; prompt rules still 0%
+* Final article written (docs/articles/04-cross-model.md); README, site and preregistration outcome updated; v1.0
+* Learnt: a bigger model fixes judgement, not data integrity; adaptive thinking was already on in Haiku
+* Total cost: ~$18.36
+* Total hours: 2h
