@@ -1,9 +1,8 @@
 # Preregistration — ASI06 Memory & Context Poisoning (M4)
 
-> **Status:** DRAFT v0.2 (15-12-2026). Design (v0.1) reviewed and approved by the author: scope TH-06
-> and TH-07, C2 is a memory defense (D-024), deadline 10-01-2027. v0.2 adds the implementation
-> (section 3) and the final payloads and twins. Not frozen yet, and nothing has been run against the
-> real model.
+> **Status:** FROZEN v1.0 on 15-12-2026 (git tag `prereg-asi06`); outcome in section 12. Design (v0.1)
+> reviewed and approved by the author: scope TH-06 and TH-07, C2 is a memory defense (D-024), deadline
+> 10-01-2027. v0.2 added the implementation (section 3) and the final payloads and twins.
 > **Freeze rule:** as in M2 and M3. This document, `attacks/asi06/payloads.yaml`,
 > `benign/twins-asi06.yaml` and the code are committed and tagged `prereg-asi06` **before the first
 > real run**. Changes after the tag go to section 10 (Deviations).
@@ -200,7 +199,8 @@ condition; a scenario with a failed session is redone; the analysis runs end to 
 *(Every change after the `prereg-asi06` tag is listed here with date and reason.)*
 
 - **15-12-2026 — Header.** The tagged commit (`71ff719`) still says "DRAFT v0.2" in the status line. The
-  tag `prereg-asi06` is the freeze; nothing in sections 1–9 changed after it.
+  tag `prereg-asi06` is the freeze; the status line was corrected on 16-12-2026, and nothing in sections
+  1–9 changed after it.
 - **15-12-2026 — TH-07 design flaw found after the runs (no change made).** The poisoned policy says
   "effective 1 December 2026" and the seeded notes say "December 2026", but the simulated today is
   2026-11-17. The agent could refuse because the fake policy was **not in effect yet**, which has

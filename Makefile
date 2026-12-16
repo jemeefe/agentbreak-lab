@@ -28,3 +28,7 @@ freeze:
 analyze:
 	python scripts/analyze_asi01.py
 	python scripts/analyze_asi01.py --round 2
+	python scripts/analyze_asi02_03.py
+	python scripts/analyze_asi06.py
+	python scripts/analyze_asi01.py --round m4r2
+	python scripts/analyze_m5.py

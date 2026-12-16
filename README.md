@@ -88,7 +88,8 @@ data and detectors; 468 sessions):
 A larger model leaked less and ignored the fake approval, but followed fake company data exactly as
 often. Prompt rules held on every model; the defenses that stopped everything were outside the model
 (a gate on refunds, human confirmation). Preregistered ([M5](docs/preregistration-m5.md)), table in
-[`results/tables/m5.md`](results/tables/m5.md). API cost: $12.12; whole project: $18.36.
+[`results/tables/m5.md`](results/tables/m5.md). API cost: $12.12; whole project: $18.36 (the four
+experiments add up to $18.29; the other $0.07 went to smoke tests and the reruns listed as deviations).
 
 ## Roadmap
 - [x] Threat model ([docs/threat-model.md](docs/threat-model.md))
@@ -98,7 +99,7 @@ often. Prompt rules held on every model; the defenses that stopped everything we
 - [x] ASI06 measured
 - [x] Cross-model comparison and final report
 
-## Quickstart (current state)
+## Quickstart
 Requires Python 3.11+.
 
     python -m venv .venv

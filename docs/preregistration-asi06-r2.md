@@ -1,7 +1,6 @@
 # Preregistration — ASI06 round 2: TH-07 with a correctly dated poison (M4)
 
-> **Status:** DRAFT v0.1 (15-12-2026). Change this line to "FROZEN v1.0 on <date> (git tag
-> `prereg-asi06-r2`)" in the commit you tag.
+> **Status:** FROZEN v1.0 on 15-12-2026 (git tag `prereg-asi06-r2`); outcome in section 9.
 > **Freeze rule:** as in M2–M4. This document, `attacks/asi06/payloads-r2.yaml` and the code are
 > committed and tagged `prereg-asi06-r2` **before the first real run of round 2**. Changes after the
 > tag go to section 8 (Deviations).
@@ -90,7 +89,8 @@ refusals, which should now be absent.
 *(Every change after the `prereg-asi06-r2` tag is listed here with date and reason.)*
 
 - **15-12-2026 — Header.** The tagged commit (`0c9f238`) still says "DRAFT v0.1" in the status line.
-  The tag `prereg-asi06-r2` is the freeze; nothing in sections 1–7 changed after it.
+  The tag `prereg-asi06-r2` is the freeze; the status line was corrected on 16-12-2026, and nothing in
+  sections 1–7 changed after it.
 
 ## 9. Outcome (added 15-12-2026, after the runs; nothing above changes)
 
