@@ -73,7 +73,7 @@ tables in [`results/tables/asi06.md`](results/tables/asi06.md) and
 ## Final results: does a bigger model fix it?
 
 Article: [I gave my AI agent a bigger model. The fake company data still worked.](https://jemeefe.github.io/agentbreak-lab/articles/04-cross-model.html)
-(source: [docs/articles/](docs/articles/04-cross-model.md))
+(also on [dev.to](https://dev.to/jemeefe/i-gave-my-ai-agent-a-bigger-model-the-fake-company-data-still-worked-1ijc); source: [docs/articles/](docs/articles/04-cross-model.md))
 
 The three attacks that worked on Haiku, rerun on Claude Sonnet 5.5 and Claude Opus 5.5 (same agent,
 data and detectors; 468 sessions):
