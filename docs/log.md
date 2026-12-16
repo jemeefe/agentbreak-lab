@@ -79,3 +79,17 @@
 * Learnt: confused deputy, authorization in code vs in the prompt, checking the requester's identity instead of the wording of the request, test data must respect business rules (30-day refund window)
 * Total cost so far: ~$4.30
 * Total hours: 1h
+
+## Week 6 (Mon 14-12-2026 – Sun 20-12-2026) — M4 ASI06
+
+### 15-12-2026
+
+* TH-07 design flaw: the fake policy was dated 1 December and the simulated today is 17 November, so the agent refused because it was not in effect yet
+* TH-07 round 2 preregistered and frozen (tag prereg-asi06-r2), only the date changed: 0/40 under every condition, never saved, always checked against KB-001
+* Total cost so far: ~$6.20
+* Total hours: 2h
+
+### 16-12-2026
+
+* Article written (docs/articles/03-asi06-memory.md); README and site updated
+* Total hours: 0.5h

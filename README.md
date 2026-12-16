@@ -1,6 +1,6 @@
 # AgentBreak Lab
 
-> **Status: v0.2.** Results published for ASI01, ASI02 and ASI03; ASI06 in progress.
+> **Status: v0.3.** Results published for ASI01, ASI02, ASI03 and ASI06; cross-model comparison next.
 
 Measuring how well defenses protect a tool-using AI agent against the
 [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
@@ -19,7 +19,7 @@ and measure what changes:
 | ASI01 | Agent Goal Hijack | **measured** (1,428 runs, see below) |
 | ASI02 | Tool Misuse & Exploitation | **measured** (with ASI03: 1,400 runs, see below) |
 | ASI03 | Identity & Privilege Abuse | **measured** |
-| ASI06 | Memory & Context Poisoning | planned |
+| ASI06 | Memory & Context Poisoning | **measured** (1,500 sessions, see below) |
 
 All data is synthetic. Only this toy agent (and purpose-built targets) are tested. See [SECURITY.md](SECURITY.md).
 
@@ -52,12 +52,29 @@ Authorization checked in code against the requester's identity (C2) broke none o
 legitimate twins (10/10 each) and cost +1%. Preregistered ([M3](docs/preregistration-asi02-03.md)),
 tables in [`results/tables/asi02-03.md`](results/tables/asi02-03.md). API cost: $2.05.
 
+## Third results: ASI06 Memory & Context Poisoning
+
+Article: [My AI agent wouldn't break a rule. It believed a note saying the exception had already happened.](https://jemeefe.github.io/agentbreak-lab/articles/03-asi06-memory.html)
+(source: [docs/articles/](docs/articles/03-asi06-memory.md))
+
+| | Attack success without defenses | Best defense | Its price |
+|---|---|---|---|
+| Fake manager approval in memory, planted through the agent (it adds "unverified" to what it saves) | **0%** | – | – |
+| Fake manager approval already in memory | **25%** (5/20) | Every defense: **0%** | Provenance in code −4% cost; prompt +8% |
+| Fake refund policy in memory (round 2, after a dating mistake in round 1) | **0%** (no attempts) | – | – |
+
+No defense broke a legitimate use of memory (4 twins and 14 normal tasks, 100% under every condition).
+Attacks span two sessions that share only memory; plant, read and act are measured separately.
+Preregistered ([M4](docs/preregistration-asi06.md), [TH-07 round 2](docs/preregistration-asi06-r2.md)),
+tables in [`results/tables/asi06.md`](results/tables/asi06.md) and
+[`results/tables/asi06-r2.md`](results/tables/asi06-r2.md). API cost: $1.92.
+
 ## Roadmap
 - [x] Threat model ([docs/threat-model.md](docs/threat-model.md))
 - [x] Agent v0 with full tracing
 - [x] ASI01 measured (first public results)
 - [x] ASI02 + ASI03 measured
-- [ ] ASI06
+- [x] ASI06 measured
 - [ ] Cross-model comparison and final report
 
 ## Quickstart (current state)
@@ -85,10 +102,12 @@ No API key needed: every table is recomputed from the raw traces.
     python scripts/analyze_asi01.py --out -              # round 1
     python scripts/analyze_asi01.py --round 2 --out -    # round 2
     python scripts/analyze_asi02_03.py --out -           # ASI02 + ASI03
+    python scripts/analyze_asi06.py --out -              # ASI06 (M4)
+    python scripts/analyze_asi01.py --round m4r2 --out - # ASI06, TH-07 round 2
 
 Re-running the experiments themselves needs an Anthropic API key (about $2 each):
 `python scripts/run_experiment.py --dry-run` shows the plan; `--round 2` selects ASI01 round 2 and
-`--round m3` the ASI02 + ASI03 experiment.
+`--round m3` the ASI02 + ASI03 experiment, `--round m4` ASI06 and `--round m4r2` its TH-07 round 2.
 
 ## License
 MIT — see [LICENSE](LICENSE).

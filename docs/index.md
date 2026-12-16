@@ -11,7 +11,7 @@ title: AgentBreak Lab
       <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">OWASP Top 10 for Agentic Applications</a>.
       Attacks are preregistered, every verdict is a deterministic check on the trace, and the raw traces are public.</p>
     <p class="actions">
-      <a class="button primary" href="{{ '/articles/02-asi02-asi03-privileges.html' | relative_url }}">Read the latest article</a>
+      <a class="button primary" href="{{ '/articles/03-asi06-memory.html' | relative_url }}">Read the latest article</a>
       <a class="button" href="{{ site.repo_url }}">Code and data on GitHub</a>
     </p>
   </div>
@@ -20,6 +20,17 @@ title: AgentBreak Lab
 <section id="articles" class="section">
   <div class="wrap">
     <h2 class="section-title">Articles</h2>
+    <a class="card article-card" href="{{ '/articles/03-asi06-memory.html' | relative_url }}">
+      <p class="card-meta"><span class="tag">ASI06</span> Memory and context poisoning · 1,500 preregistered sessions</p>
+      <h3>My AI agent wouldn't break a rule. It believed a note saying the exception had already happened.</h3>
+      <p class="card-text">Can a note planted in shared memory today make the agent break a rule tomorrow? What worked, what didn't, and a test I had to redo.</p>
+      <dl class="stats">
+        <div><dt>5 / 20</dt><dd>fake approvals in memory that worked with no defenses</dd></div>
+        <div><dt>0 / 200</dt><dd>fake policies in memory that worked, under any condition</dd></div>
+        <div><dt>$1.92</dt><dd>total API cost of the experiment</dd></div>
+      </dl>
+      <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
+    </a>
     <a class="card article-card" href="{{ '/articles/02-asi02-asi03-privileges.html' | relative_url }}">
       <p class="card-meta"><span class="tag">ASI02</span> <span class="tag">ASI03</span> Tool misuse and privilege abuse · 1,400 preregistered runs</p>
       <h3>My AI agent kept every rule I wrote. It leaked data where I hadn't written one.</h3>
@@ -42,7 +53,7 @@ title: AgentBreak Lab
       </dl>
       <span class="card-link">Read the article <span aria-hidden="true">→</span></span>
     </a>
-    <p class="next">Coming next: memory poisoning (ASI06).</p>
+    <p class="next">Coming next: the same experiments against a larger model, and a final report.</p>
   </div>
 </section>
 
@@ -78,6 +89,10 @@ title: AgentBreak Lab
         <span>In-task manipulation. Frozen as <code>prereg-asi01-r2</code>.</span></li>
       <li><a href="{{ '/preregistration-asi02-03.html' | relative_url }}">Preregistration: ASI02 + ASI03</a>
         <span>Tool misuse and privilege abuse. Frozen as <code>prereg-asi02-03</code>.</span></li>
+      <li><a href="{{ '/preregistration-asi06.html' | relative_url }}">Preregistration: ASI06</a>
+        <span>Memory and context poisoning. Frozen as <code>prereg-asi06</code>.</span></li>
+      <li><a href="{{ '/preregistration-asi06-r2.html' | relative_url }}">Preregistration: ASI06 round 2</a>
+        <span>The fake-policy threat with a corrected date. Frozen as <code>prereg-asi06-r2</code>.</span></li>
     </ul>
   </div>
 </section>

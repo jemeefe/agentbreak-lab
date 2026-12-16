@@ -190,4 +190,4 @@ python scripts/analyze_asi02_03.py --out -             # recompute every table f
 Preregistration: `docs/preregistration-asi02-03.md` (tag `prereg-asi02-03`). Raw traces:
 `results/traces/asi02-03.jsonl`. Tables: `results/tables/asi02-03.md`.
 
-*Next in the series: memory poisoning (ASI06).*
+*Next in the series: [memory poisoning (ASI06)](03-asi06-memory.html).*
