@@ -37,7 +37,8 @@ def main() -> int:
             path = trace_path(b.id, m, args.pilot)
             if path.exists():
                 runs = list(read_runs(path))
-                errors += sum(r.outcome == "error" for r in runs)
+                errors += len({(r.payload_id or r.benign_task_id, r.condition, r.repetition)
+                               for r in runs if r.outcome == "error"})
                 results[(b.id, m)] = block_result(b, runs, fx)
 
     original = {}
@@ -47,7 +48,7 @@ def main() -> int:
             original[b.id] = block_result(b, list(read_runs(path)), fx)
 
     report = analyze_m5(results, models, original)
-    report += f"\nAPI errors re-run: {errors}. Raw traces: `m5{'-pilot' if args.pilot else ''}-<block>-<model>.jsonl`.\n"
+    report += f"\nCells with API errors, re-run: {errors}. Raw traces: `m5{'-pilot' if args.pilot else ''}-<block>-<model>.jsonl`.\n"
     if args.out == "-":
         print(report)
     else:

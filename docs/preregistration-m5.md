@@ -162,4 +162,10 @@ Caps are enforced by `harness/budget.py` (checked before each call).
 
 ## 9. Deviations
 
-None yet.
+1. **Monthly API usage limit (16-12-2026).** During stage 1 the Console's monthly spend limit ($10) was
+   reached after cell 216. Cells 217–251 (35 cells, both models) ended in an API error, cost nothing and
+   produced no result; the author raised the limit, the run continued, and a second invocation re-ran
+   the 35 cells at the end. Effect: those 35 cells ran later than their place in the shuffled order.
+   No result is affected (errors are never counted, preregistration section 4 of M2). The trace files
+   keep the error records (4 attempts per cell), plus one transient API error that succeeded on its
+   first retry (36 cells with an error record in all).
