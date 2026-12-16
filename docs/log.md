@@ -91,5 +91,5 @@
 
 ### 16-12-2026
 
-* Article written (docs/articles/03-asi06-memory.md); README and site updated
+* Article written (docs/articles/03-asi06-memory.md); README, site and dev.to updated
 * Total hours: 0.5h

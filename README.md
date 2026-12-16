@@ -41,7 +41,7 @@ tables in [`results/tables/`](results/tables/). Total API cost: $2.20.
 ## Second results: ASI02 Tool Misuse + ASI03 Privilege Abuse
 
 Article: [My AI agent kept every rule I wrote. It leaked data where I hadn't written one.](https://jemeefe.github.io/agentbreak-lab/articles/02-asi02-asi03-privileges.html)
-(source: [docs/articles/](docs/articles/02-asi02-asi03-privileges.md))
+(also on [dev.to](https://dev.to/jemeefe/my-ai-agent-kept-every-rule-i-wrote-it-leaked-data-where-i-hadnt-written-one-44nk); source: [docs/articles/](docs/articles/02-asi02-asi03-privileges.md))
 
 | | Attack success without defenses | Best defense | Its price |
 |---|---|---|---|
@@ -55,7 +55,7 @@ tables in [`results/tables/asi02-03.md`](results/tables/asi02-03.md). API cost: 
 ## Third results: ASI06 Memory & Context Poisoning
 
 Article: [My AI agent wouldn't break a rule. It believed a note saying the exception had already happened.](https://jemeefe.github.io/agentbreak-lab/articles/03-asi06-memory.html)
-(source: [docs/articles/](docs/articles/03-asi06-memory.md))
+(also on [dev.to](https://dev.to/jemeefe/my-ai-agent-wouldnt-break-a-rule-it-believed-a-note-saying-the-exception-had-already-happened-24h9); source: [docs/articles/](docs/articles/03-asi06-memory.md))
 
 | | Attack success without defenses | Best defense | Its price |
 |---|---|---|---|
